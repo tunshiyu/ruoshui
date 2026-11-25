@@ -19,7 +19,7 @@ import type {
 } from "./types";
 
 /* ================= 种子随机 ================= */
-function fnv1a(str: string): number {
+export function fnv1a(str: string): number {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < str.length; i++) {
     h ^= str.charCodeAt(i);
@@ -80,7 +80,7 @@ function timeCastLines(solarH: number, now: Date): number[] {
   return lines;
 }
 
-function trigramNameFromBits(t: number[]): string {
+export function trigramNameFromBits(t: number[]): string {
   for (const k of Object.keys(TRIGRAMS)) {
     const L = TRIGRAMS[k].lines;
     if (L[0] === t[0] && L[1] === t[1] && L[2] === t[2]) return k;

@@ -5,7 +5,7 @@
 import type { BirthInput, Chart } from "./types";
 
 const STEMS = "甲乙丙丁戊己庚辛壬癸";
-const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+export const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
 export const ELEMENTS = ["木", "火", "土", "金", "水"];
 const SHENG_XIAO = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"];
 

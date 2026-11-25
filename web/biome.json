@@ -1,9 +1,31 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
-  "linter": { "enabled": true, "rules": { "preset": "recommended" } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noImportantStyles": "off"
+      },
+      "style": {
+        "noDescendingSpecificity": "off"
+      }
+    }
+  },
   "javascript": { "formatter": { "quoteStyle": "double", "semicolons": "always" } },
   "files": {
-    "includes": ["src/**", "tests/**", "scripts/**", "!tests/golden"]
-  }
+    "includes": ["src/**", "tests/**", "scripts/**", "!tests/golden/**"]
+  },
+  "overrides": [
+    {
+      "includes": ["src/core/**"],
+      "linter": {
+        "rules": {
+          "style": { "useTemplate": "off", "noNonNullAssertion": "off" },
+          "complexity": { "useLiteralKeys": "off", "useOptionalChain": "off" }
+        }
+      }
+    }
+  ]
 }
