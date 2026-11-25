@@ -2,9 +2,9 @@
 # 上线到 surge.sh。
 #
 # 用法：
-#   SURGE_TOKEN=xxxx npm run deploy                 # 发布当前线上版本（tarot-iching-oracle/）
-#   SURGE_TOKEN=xxxx npm run deploy -- dist          # 发布 Vite 构建产物（重构上线后用这个）
-#   DRY_RUN=1 npm run deploy                         # 只打包与校验，不上传
+#   npx vite build && SURGE_TOKEN=xxxx npm run deploy   # 发布新工程（web/dist）
+#   SURGE_TOKEN=xxxx npm run deploy -- ../tarot-iching-oracle   # 回滚到原生 JS 旧版
+#   DRY_RUN=1 npm run deploy                            # 只打包与校验，不上传
 #
 # 需要的环境变量：
 #   SURGE_TOKEN   surge 的 API token（与登录密码不同，在 surge 后台生成）
@@ -13,7 +13,7 @@ set -euo pipefail
 
 DOMAIN="${SURGE_DOMAIN:-ruoshui.surge.sh}"
 WEB_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$(cd "${1:-$WEB_ROOT/../tarot-iching-oracle}" && pwd)"
+SRC="$(cd "${1:-$WEB_ROOT/dist}" && pwd)"
 
 if [ ! -d "$SRC" ]; then
   echo "✗ 源目录不存在：$SRC" >&2
