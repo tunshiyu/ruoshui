@@ -1,0 +1,6914 @@
+[
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p0",
+    "mbti": "INTJ",
+    "birth": {
+      "y": 1985,
+      "m": 2,
+      "d": 2,
+      "hour": 14,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p1",
+    "mbti": "ENTJ",
+    "birth": {
+      "y": 1990,
+      "m": 3,
+      "d": 7,
+      "hour": 11,
+      "minute": 8,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p2",
+    "mbti": "INFJ",
+    "birth": {
+      "y": 1967,
+      "m": 8,
+      "d": 9,
+      "hour": 6,
+      "minute": 43,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p3",
+    "mbti": "ENFJ",
+    "birth": {
+      "y": 1963,
+      "m": 3,
+      "d": 11,
+      "hour": 6,
+      "minute": 13,
+      "hourKnown": false,
+      "city": "广州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p4",
+    "mbti": "ISTJ",
+    "birth": {
+      "y": 1989,
+      "m": 2,
+      "d": 12,
+      "hour": 9,
+      "minute": 9,
+      "hourKnown": true,
+      "city": "成都"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p5",
+    "mbti": "ESTJ",
+    "birth": {
+      "y": 1964,
+      "m": 1,
+      "d": 9,
+      "hour": 22,
+      "minute": 33,
+      "hourKnown": true,
+      "city": "哈尔滨"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "该不该继续考研",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p6",
+    "mbti": "ISTP",
+    "birth": {
+      "y": 1968,
+      "m": 5,
+      "d": 9,
+      "hour": 14,
+      "minute": 2,
+      "hourKnown": true,
+      "city": "杭州"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "三个月内我该不该接受那个新项目的机会？",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要现在就跟他把话说开",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "今年适合换城市发展吗",
+    "category": "财富",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "这笔钱现在能投吗",
+    "category": "感情",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "决策",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "学业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "该不该继续考研",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "事业",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "决策",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "我和她还能走下去吗",
+    "category": "学业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "学业",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "决策",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "现在提离职是不是太急",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "coin",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "感情",
+    "method": "coin",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "财富",
+    "method": "time",
+    "attempt": 1,
+    "at": "2026-01-08T01:13:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 2,
+    "at": "2026-01-15T02:26:00.000Z"
+  },
+  {
+    "key": "p7",
+    "mbti": "ESTP",
+    "birth": {
+      "y": 1996,
+      "m": 2,
+      "d": 15,
+      "hour": 1,
+      "minute": 32,
+      "hourKnown": false,
+      "city": "上海"
+    },
+    "question": "要不要把老家的房子卖掉",
+    "category": "事业",
+    "method": "time",
+    "attempt": 3,
+    "at": "2026-01-22T03:39:00.000Z"
+  }
+]
