@@ -1,0 +1,7 @@
+{
+  "name": "ruoshui-glm-proxy",
+  "private": true,
+  "type": "module",
+  "description": "上善若水 · 智谱 GLM 转发函数（Vercel）",
+  "engines": { "node": "24.x" }
+}

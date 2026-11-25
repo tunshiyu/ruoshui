@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+web/dist/
+
+# vercel local state
+.vercel/
+.env
+.env.local
+
+# misc
+.DS_Store
+*.log
+.scratch/
