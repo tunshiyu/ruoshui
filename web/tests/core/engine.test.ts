@@ -2,12 +2,12 @@
  * 基准由 `npm run gen:golden` 从旧实现生成，见 scripts/gen-golden.mjs。 */
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import casesJson from "../golden/cases.json";
-import hashesJson from "../golden/hashes.json";
 import { buildChart } from "../../src/core/bazi";
 import { localFuse } from "../../src/core/engine";
 import { project } from "../../src/core/projection";
-import type { Category, Method, MbtiCode } from "../../src/core/types";
+import type { Category, MbtiCode, Method } from "../../src/core/types";
+import casesJson from "../golden/cases.json";
+import hashesJson from "../golden/hashes.json";
 
 interface GoldenCase {
   key: string;

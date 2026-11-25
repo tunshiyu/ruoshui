@@ -77,9 +77,7 @@ export function project(r: Reading, chart: ChartLike): Projected {
     chart: {
       city: chart.city.name,
       solarH: chart.solarH,
-      pillars: [p.year, p.month, p.day, p.hour]
-        .map((x) => `${x.stem},${x.branch}`)
-        .join("|"),
+      pillars: [p.year, p.month, p.day, p.hour].map((x) => `${x.stem},${x.branch}`).join("|"),
       counts: { ...chart.counts },
       dayMaster: chart.dayMaster,
       strengthLabel: chart.strengthLabel,

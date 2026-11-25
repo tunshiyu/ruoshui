@@ -9,8 +9,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import { project } from "../src/core/projection.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +24,10 @@ for (const f of ["data-iching.js", "data-mbti.js", "bazi.js", "engine.js"]) {
   const src = path.join(LEGACY, f);
   vm.runInContext(fs.readFileSync(src, "utf8"), sandbox, { filename: f });
 }
-const legacy = vm.runInContext("({ buildChart, localFuse, MBTI_ORDER, HEXAGRAMS, cityList: CITY_DB })", sandbox);
+const legacy = vm.runInContext(
+  "({ buildChart, localFuse, MBTI_ORDER, HEXAGRAMS, cityList: CITY_DB })",
+  sandbox,
+);
 
 /* ---------- 固定输入 ---------- */
 const mulberry32 = (seed) => {
@@ -66,7 +69,7 @@ for (let i = 0; i < 8; i++) {
   };
   profiles.push({
     key: `p${i}`,
-    mbti: legacy.MBTI_ORDER[i * 2 % 16],
+    mbti: legacy.MBTI_ORDER[(i * 2) % 16],
     birth,
   });
 }
@@ -85,7 +88,9 @@ for (const prof of profiles) {
           method,
           attempt,
           // 时间卦依赖 now；固定时间保证两侧输入一致
-          at: new Date(Date.UTC(2026, 0, 1 + (attempt * 7) % 28, attempt % 24, (attempt * 13) % 60)).toISOString(),
+          at: new Date(
+            Date.UTC(2026, 0, 1 + ((attempt * 7) % 28), attempt % 24, (attempt * 13) % 60),
+          ).toISOString(),
         });
       }
     }
