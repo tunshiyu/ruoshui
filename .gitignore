@@ -10,6 +10,11 @@ web/dist/
 .env
 .env.local
 
+# 编辑器 / 工具产物（不属于源码）
+.screenshots/
+.trae-html-share-packages/
+.uploads/
+
 # misc
 .DS_Store
 *.log
