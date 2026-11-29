@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { hourBranchFromSolar } from "../../core/bazi";
 import { COIN_TEXT, TRIGRAMS } from "../../core/data/hexagrams";
 import type { Method, Reading } from "../../core/types";
-import { sleep } from "../../lib/util";
+import { sleep, vibrate } from "../../lib/util";
 import { HexLine } from "../reading";
 
 interface Props {
@@ -19,6 +19,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
   const [revealed, setRevealed] = useState<number[]>([]);
   const [coins, setCoins] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const [landed, setLanded] = useState(false);
   const [meihua, setMeihua] = useState<string[] | null>(null);
   const doneRef = useRef(onDone);
   doneRef.current = onDone;
@@ -43,11 +44,18 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
         setCoins(true);
         for (let round = 0; round < 6; round++) {
           setProgress(`铜钱起卦 · 第${"一二三四五六"[round]}掷`);
+          setLanded(false);
           setSpinning(true);
-          if (!(await wait(950))) return;
+          if (!(await wait(900))) return;
+          /* 落定：先落（220ms 形变），停一拍（40ms），再出爻线 */
           setSpinning(false);
+          setLanded(true);
+          if (!(await wait(220))) return;
+          setLanded(false);
+          if (!(await wait(40))) return;
           setRevealed((prev) => [...prev, round]);
-          if (!(await wait(550))) return;
+          vibrate(12);
+          if (!(await wait(380))) return;
         }
         setCoins(false);
       } else {
@@ -70,6 +78,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
           setRevealed((prev) => [...prev, round]);
           if (!(await wait(220))) return;
         }
+        vibrate(18);
         if (!(await wait(500))) return;
       }
 
@@ -93,7 +102,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
         <div id="ritual-coins" className={coins ? "" : "hidden"}>
           {coins &&
             [0, 1, 2].map((k) => (
-              <div className={spinning ? "coin spin" : "coin"} key={k}>
+              <div className={spinning ? "coin spin" : landed ? "coin landed" : "coin"} key={k}>
                 <div className="coin-face">字</div>
                 <div className="coin-back">花</div>
               </div>
