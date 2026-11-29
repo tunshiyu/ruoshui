@@ -74,7 +74,8 @@ function timeCastLines(solarH: number, now: Date): number[] {
   const up = NUM_TO_TRIGRAM[s1 % 8 || 8];
   const s2 = s1 + hn;
   const down = NUM_TO_TRIGRAM[s2 % 8 || 8];
-  const movingIdx = s2 % 6;
+  /* 除 6 取余定动爻；余 0 作第 6 爻（上爻），是梅花易数的传统取法 */
+  const movingIdx = (s2 % 6 || 6) - 1;
   const bits = TRIGRAMS[down].lines.concat(TRIGRAMS[up].lines);
   const lines = bits.map((b, i) => (i === movingIdx ? (b ? 9 : 6) : b ? 7 : 8));
   return lines;

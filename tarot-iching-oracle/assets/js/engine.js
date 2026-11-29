@@ -43,7 +43,7 @@ function timeCastLines(solarH, now) {
   const up = NUM_TO_TRIGRAM[((s1 % 8) || 8)];
   const s2 = s1 + hn;
   const down = NUM_TO_TRIGRAM[((s2 % 8) || 8)];
-  const movingIdx = (s2 % 6);
+  const movingIdx = ((s2 % 6) || 6) - 1; /* 余 0 作第 6 爻（上爻），梅花传统取法 */
   const bits = TRIGRAMS[down].lines.concat(TRIGRAMS[up].lines);
   const lines = bits.map((b, i) => (i === movingIdx ? (b ? 9 : 6) : (b ? 7 : 8)));
   return lines;
