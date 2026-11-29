@@ -288,6 +288,20 @@ textarea {
   border-color: rgba(239, 229, 205, 0.25);
 }
 
+/* 按下反馈：所有可点按钮统一 90ms 下沉。
+   触屏上没有 hover，"按到了没有"全靠这一下；键盘触发时同样有效。 */
+.btn:active,
+.btn-primary:active,
+.btn-ink:active,
+.btn-plain:active,
+.btn-ghost:active,
+.hd-back:active,
+.hist-del:active,
+.drawer-head button:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
 /* ================= 步骤 ================= */
 .steps {
   position: relative;
@@ -1029,6 +1043,26 @@ main {
   color: var(--cinnabar-deep);
   letter-spacing: 0.12em;
   text-indent: 0.12em;
+  /* 盖章：卡片落定后再压下来，是整页唯一的"高潮"动效 */
+  transform-origin: 50% 60%;
+  animation: verdict-stamp 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+@keyframes verdict-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.24);
+    filter: blur(3px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.98);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
 }
 .verdict-sub {
   margin-top: 10px;
