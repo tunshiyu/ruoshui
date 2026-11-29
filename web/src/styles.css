@@ -1982,6 +1982,48 @@ main {
   flex-wrap: wrap;
   margin-top: 0;
 }
+/* 对屏扫码用：码按屏幕像素渲染，不随卦签图缩放 */
+.share-qr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px dashed rgba(138, 111, 60, 0.45);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.share-qr-canvas {
+  flex: 0 0 auto;
+  line-height: 0;
+}
+.share-qr-canvas canvas {
+  display: block;
+  border-radius: 3px;
+}
+.share-qr-txt {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #6b5e47;
+}
+.share-qr-txt b {
+  display: block;
+  font-weight: normal;
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+}
+.share-qr-txt span {
+  display: block;
+  letter-spacing: 0.04em;
+}
+.share-qr-txt .btn-plain {
+  margin-top: 6px;
+  padding: 5px 14px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
 
 /* ================= Toast / 页脚 ================= */
 #toast {

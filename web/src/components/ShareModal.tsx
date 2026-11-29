@@ -1,8 +1,9 @@
 /* 卦签图弹层：生成 → 预览 → 保存/系统分享 */
 import { useEffect, useRef, useState } from "react";
 import type { Reading } from "../core/types";
-import { buildShareData, drawShareCard } from "../lib/shareCard";
+import { buildShareData, drawShareCard, renderQrCanvas, SHARE_SITE } from "../lib/shareCard";
 import { useEscape } from "../lib/useEscape";
+import { copyText } from "../lib/util";
 
 interface Props {
   open: boolean;
@@ -19,6 +20,21 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
   const [name, setName] = useState("");
   const blobRef = useRef<Blob | null>(null);
   const urlRef = useRef("");
+  const qrRef = useRef<HTMLDivElement>(null);
+
+  /* 卦签图在弹层里会被缩到约 50px，屏幕上扫不出来；
+   * 这里再画一枚按屏幕像素走的码，专门给"对屏扫"用。 */
+  useEffect(() => {
+    if (!open || !qrRef.current) return;
+    qrRef.current.innerHTML = "";
+    const canvas = renderQrCanvas(SHARE_SITE, 132);
+    if (canvas) qrRef.current.appendChild(canvas);
+  }, [open]);
+
+  async function copyLink() {
+    const ok = await copyText(SHARE_SITE);
+    toast(ok ? `链接已复制：${SHARE_SITE}` : "复制失败，请手动记录地址");
+  }
 
   useEffect(() => {
     if (!open || !data) return;
@@ -105,6 +121,16 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
         <p className="share-hint" id="share-hint">
           {hint}
         </p>
+        <div className="share-qr">
+          <div className="share-qr-canvas" ref={qrRef} />
+          <div className="share-qr-txt">
+            <b>手机扫码，直接打开本站</b>
+            <span>{SHARE_SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+            <button className="btn-plain" type="button" onClick={copyLink}>
+              复制链接
+            </button>
+          </div>
+        </div>
         <div className="modal-foot share-foot">
           <button className="btn-plain" type="button" onClick={onClose}>
             关闭

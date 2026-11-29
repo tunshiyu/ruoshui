@@ -220,6 +220,39 @@ function drawQR(x: CanvasRenderingContext2D, url: string, px: number, py: number
   }
 }
 
+/* 单独渲染一枚按 CSS 像素给尺寸的二维码：
+ * 卦签图上的码在弹层里会被缩到 50px 左右，手机对着屏幕扫不出来；
+ * 这里按设备像素比直接画，屏幕上有多少像素就用多少像素。 */
+export function renderQrCanvas(url: string, cssSize: number): HTMLCanvasElement | null {
+  const factory = (window as unknown as { qrcode?: QrFactory }).qrcode;
+  if (typeof factory !== "function") return null;
+  const qr = factory(0, "M");
+  qr.addData(url, "Byte");
+  qr.make();
+  const n = qr.getModuleCount();
+  const quiet = 4;
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const c = document.createElement("canvas");
+  c.width = Math.round(cssSize * dpr);
+  c.height = Math.round(cssSize * dpr);
+  c.style.width = `${cssSize}px`;
+  c.style.height = `${cssSize}px`;
+  const x = c.getContext("2d");
+  if (!x) return null;
+  const cell = c.width / (n + quiet * 2);
+  x.fillStyle = "#f8f3e7";
+  x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#2b2620";
+  for (let r = 0; r < n; r++) {
+    for (let col = 0; col < n; col++) {
+      if (qr.isDark(r, col)) {
+        x.fillRect((col + quiet) * cell, (r + quiet) * cell, Math.ceil(cell), Math.ceil(cell));
+      }
+    }
+  }
+  return c;
+}
+
 export function drawShareCard(sd: ShareData): HTMLCanvasElement {
   const P = palette();
   const W = SHARE_W;
@@ -264,7 +297,7 @@ export function drawShareCard(sd: ShareData): HTMLCanvasElement {
   const qText = `「${sd.question}」`;
   const gcText = sd.benGuaci ? `「${sd.benGuaci}」` : "";
   const HEAD = 84;
-  const FOOT = 190;
+  const FOOT = 240;
   const GAP = 50;
   const avail = H - M * 2;
 
@@ -480,15 +513,15 @@ export function drawShareCard(sd: ShareData): HTMLCanvasElement {
   x.textAlign = "left";
   setFont(x, 30, P.font);
   x.fillStyle = P.ink;
-  x.fillText("上善若水 · 象数推理台", tx, fy + 58);
+  x.fillText("上善若水 · 象数推理台", tx, fy + 84);
   setFont(x, 26, P.font);
   x.fillStyle = SHARE_MUTED;
-  x.fillText(SHARE_SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), tx, fy + 98);
+  x.fillText(SHARE_SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), tx, fy + 126);
   x.fillStyle = P.cinnabar;
-  x.fillText("扫码起一卦", tx, fy + 138);
+  x.fillText("扫码起一卦", tx, fy + 168);
   x.textAlign = "right";
   setFont(x, 22, P.font);
   x.fillStyle = SHARE_MUTED;
-  x.fillText("民俗演算 · 仅供娱乐与自省", W - M, fy + 138);
+  x.fillText("民俗演算 · 仅供娱乐与自省", W - M, fy + 168);
   return c;
 }
