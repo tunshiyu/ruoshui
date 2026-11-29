@@ -866,7 +866,8 @@ main {
   transform-style: preserve-3d;
 }
 .coin.spin {
-  animation: coinflip 0.9s ease infinite;
+  /* 0.7s 正好转满三圈，落定动画接手时不会停在半转的背面 */
+  animation: coinflip 0.7s ease infinite;
 }
 /* 落定：先虚位下落，再压出一下形变，最后归位 —— 三段共 220ms */
 .coin.landed {

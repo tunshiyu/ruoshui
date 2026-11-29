@@ -46,8 +46,9 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
           setProgress(`铜钱起卦 · 第${"一二三四五六"[round]}掷`);
           setLanded(false);
           setSpinning(true);
-          if (!(await wait(900))) return;
-          /* 落定：先落（220ms 形变），停一拍（40ms），再出爻线 */
+          if (!(await wait(700))) return;
+          /* 落定：先落（220ms 形变），停一拍（40ms），再出爻线；
+           * 出线后留 300ms 让爻线生长走完（0.26s），再进下一掷 */
           setSpinning(false);
           setLanded(true);
           if (!(await wait(220))) return;
@@ -55,7 +56,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
           if (!(await wait(40))) return;
           setRevealed((prev) => [...prev, round]);
           vibrate(12);
-          if (!(await wait(380))) return;
+          if (!(await wait(300))) return;
         }
         setCoins(false);
       } else {
