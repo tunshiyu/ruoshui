@@ -13,7 +13,8 @@
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "gen:golden": "node scripts/gen-golden.mjs",
-    "deploy": "bash scripts/deploy.sh"
+    "deploy": "bash scripts/deploy.sh",
+    "release": "npm run build && bash scripts/deploy.sh"
   },
   "dependencies": {
     "react": "^19.3.1",
