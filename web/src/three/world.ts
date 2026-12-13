@@ -11,7 +11,7 @@ export interface World {
   moonDir: THREE.Vector3;
   moonColor: THREE.Color;
   keyLight: THREE.DirectionalLight;
-  update: (t: number, dt: number) => void;
+  update: (t: number, dt: number, focus: number, reveal: number, economy: boolean) => void;
   setPixelRatio: (pr: number) => void;
 }
 
@@ -24,10 +24,10 @@ function createSky(moonDir: THREE.Vector3): THREE.Mesh {
     depthTest: false,
     fog: false,
     uniforms: {
-      uTop: { value: new THREE.Color("#04060a") },
-      uMid: { value: new THREE.Color("#0d131c") },
-      uHorizon: { value: new THREE.Color("#23262c") },
-      uGlow: { value: new THREE.Color("#e8c47a") },
+      uTop: { value: new THREE.Color("#080F17") },
+      uMid: { value: new THREE.Color("#132c44") },
+      uHorizon: { value: new THREE.Color("#6d91a0") },
+      uGlow: { value: new THREE.Color("#b8d6e1") },
       uMoonDir: { value: moonDir.clone() },
     },
     vertexShader: /* glsl */ `
@@ -49,10 +49,10 @@ function createSky(moonDir: THREE.Vector3): THREE.Mesh {
         vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.26, h));
         col = mix(col, uTop, smoothstep(0.18, 0.85, h));
         float m = max(dot(d, normalize(uMoonDir)), 0.0);
-        col += uGlow * pow(m, 5.0) * 0.12;
-        col += uGlow * pow(m, 36.0) * 0.2;
+        col += uGlow * pow(m, 8.0) * 0.035;
+        col += uGlow * pow(m, 72.0) * 0.24;
         float n = fract(sin(dot(d.xy * 310.0 + d.z * 91.0, vec2(12.9898, 78.233))) * 43758.5453);
-        col += (n - 0.5) * 0.012;
+        col += (n - 0.5) * 0.001;
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -74,16 +74,51 @@ function ridge(
   bottom: THREE.Color,
 ): THREE.Mesh {
   const width = 280;
-  const step = 2;
+  const step = 0.18;
+  const random = rng(seed);
+  const greens: number[] = [];
+  // 峰线错落，脊上落松，三角面片合并绘制
+  const pine = (x: number, y: number, h: number) => {
+    const lean = (random() - 0.5) * h * 0.32;
+    greens.push(x - h * 0.03, y, z, x + h * 0.03, y, z, x + lean, y + h, z);
+    for (let j = 0; j < 5; j++) {
+      const v = 0.21 + j * 0.14;
+      const ax = x + lean * v;
+      const size = h * (1 - v) * (0.18 + 0.21 * random());
+      greens.push(
+        ax - size,
+        y + h * v,
+        z,
+        ax + size * 0.9,
+        y + h * (v + 0.02),
+        z,
+        ax + lean * 0.16,
+        y + h * (v + 0.32),
+        z,
+      );
+    }
+  };
   const n = Math.floor((width * 2) / step) + 1;
   const pos: number[] = [];
   const col: number[] = [];
   const idx: number[] = [];
   for (let i = 0; i < n; i++) {
     const x = -width + i * step;
-    const h = base + amp * fbm1(x * freq + seed, 5) + amp * 0.22 * Math.sin(x * 0.045 + seed * 3.1);
+    const u = x / (-z + 15);
+    const shift = Math.sin(seed * 0.8) * 0.082;
+    const valley = 1 - Math.exp(-(((u + shift) / 0.37) ** 2));
+    const long = fbm1(x * freq * 2.5 + seed, 6);
+    const height = base * 0.68 + amp * (0.72 + long * 1.23 + fbm1(x * 0.25 + seed, 5) * 0.33);
+    const h = Math.max(
+      -0.58,
+      height * (0.055 + 0.94 * valley) +
+        amp * (0.07 * fbm1(x * 0.65 + seed, 5) + 0.085 * Math.sin(u * 17 + seed)),
+    );
+    if (seed >= 53 && Math.abs(x) < 85 && Math.abs(u) > 0.17 && random() > 0.34)
+      pine(x, h - 0.12, 0.14 + random() ** 2 * 0.85);
+    const light = 0.88 + 0.12 * fbm1(x * 0.16 + seed, 4);
     pos.push(x, h, z, x, -6, z);
-    col.push(top.r, top.g, top.b, bottom.r, bottom.g, bottom.b);
+    col.push(top.r * light, top.g * light, top.b * light, bottom.r, bottom.g, bottom.b);
     if (i < n - 1) {
       const a = i * 2;
       idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -95,8 +130,22 @@ function ridge(
   geo.setIndex(idx);
   const mesh = new THREE.Mesh(
     geo,
-    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: true }),
+    new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false }),
   );
+  if (greens.length) {
+    const pines = new THREE.BufferGeometry();
+    pines.setAttribute("position", new THREE.Float32BufferAttribute(greens, 3));
+    mesh.add(
+      new THREE.Mesh(
+        pines,
+        new THREE.MeshBasicMaterial({
+          color: top.clone().multiplyScalar(0.81),
+          side: THREE.DoubleSide,
+          fog: false,
+        }),
+      ),
+    );
+  }
   mesh.frustumCulled = false;
   return mesh;
 }
@@ -108,8 +157,8 @@ function createLake(moonDir: THREE.Vector3, fogColor: THREE.Color, fogDensity: n
     fog: false,
     uniforms: {
       uTime: { value: 0 },
-      uDeep: { value: new THREE.Color("#05070a") },
-      uHorizon: { value: new THREE.Color("#1d2026") },
+      uDeep: { value: new THREE.Color("#0b1d2b") },
+      uHorizon: { value: new THREE.Color("#486575") },
       uMoonDir: { value: moonDir.clone() },
       uMoonColor: { value: new THREE.Color("#ffe2a8") },
       uFogColor: { value: fogColor.clone() },
@@ -133,17 +182,22 @@ function createLake(moonDir: THREE.Vector3, fogColor: THREE.Color, fogDensity: n
       varying vec3 vWorld;
       void main() {
         vec2 p = vWorld.xz;
+        if(p.y < -38.)discard;
         float dist = length(p);
         float w = sin(p.x * 0.9 + uTime * 0.4) * 0.5 + sin(p.y * 1.3 - uTime * 0.3) * 0.5;
         vec2 m = normalize(uMoonDir.xz);
         float along = dot(p, m);
         float across = dot(p, vec2(-m.y, m.x));
         /* 月光碎在水面：一道窄长的光路，被波纹切成断续的碎金 */
-        float band = exp(-across * across * 0.22) * smoothstep(-4.0, 34.0, along) * exp(-dist * 0.012);
-        float dash = smoothstep(0.35, 0.9, 0.5 + 0.5 * sin(along * 3.6 - uTime * 0.9 + w * 4.0));
+        float band = exp(-across * across / (1.4 + dist*.22)) * smoothstep(-4.0, 18.0, along);
+        float micro=sin(4.*p.x+cos(2.4*p.y+uTime*.5))+sin(11.8*p.y+sin(p.x*7.+uTime*.6));
+        float dash = smoothstep(.23, .91, .5 + .5 * sin(along * 4.2 - uTime * .9 + w * 4.0+micro*.64));
         float ripple = 0.55 + 0.45 * sin(across * 5.0 + uTime * 1.3 + w * 2.4);
         vec3 col = mix(uDeep, uHorizon, smoothstep(18.0, 170.0, dist));
-        col += uMoonColor * band * dash * ripple * 0.3;
+        float sway = sin(p.y*5.+sin(p.x*1.6+uTime*.45)+w*3.);
+        col += vec3(.072,.116,.144)*(.51+.09*sway+.19*w+.09*micro)*smoothstep(3.,32.,dist);
+        col += uMoonColor * band * (.05+dash*(.08+ripple)*.62)* (1.-smoothstep(36.,62.,dist));
+        col *= .62+.38*exp(-abs(across)*.08);
         float f = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
         col = mix(col, uFogColor, clamp(f, 0.0, 1.0));
         gl_FragColor = vec4(col, 1.0);
@@ -151,7 +205,7 @@ function createLake(moonDir: THREE.Vector3, fogColor: THREE.Color, fogDensity: n
   });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(700, 700), mat);
   mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = -1.2;
+  mesh.position.y = -0.62;
   return mesh;
 }
 
@@ -253,7 +307,7 @@ function createCrane(): THREE.Mesh {
 
 export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity: number): World {
   const group = new THREE.Group();
-  const moonPos = new THREE.Vector3(-9, 11, -62);
+  const moonPos = new THREE.Vector3(0, 13.2, -76);
   const moonDir = moonPos.clone().normalize();
   const moonColor = new THREE.Color("#ffe9b8");
 
@@ -262,13 +316,13 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   /* 月轮 + 光晕 */
   const glow = glowTexture();
   const moon = new THREE.Mesh(
-    new THREE.CircleGeometry(7.5, 72),
+    new THREE.CircleGeometry(6.35, 72),
     new THREE.MeshBasicMaterial({
       map: moonTexture(),
       transparent: true,
       depthWrite: false,
       fog: false,
-      color: new THREE.Color(1.0, 0.96, 0.84),
+      color: new THREE.Color(1.46, 1.42, 1.33),
     }),
   );
   moon.position.copy(moonPos);
@@ -307,11 +361,11 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
 
   /* 层峦 */
   const layers: Array<[number, number, number, number, string, string]> = [
-    [11, -150, 16, 12, "#3a3f48", "#23262c"],
-    [23, -118, 11, 10, "#30353e", "#1c1f25"],
-    [37, -88, 7, 7.5, "#252a32", "#16191e"],
-    [53, -60, 5, 5.5, "#1b1f26", "#111418"],
-    [71, -38, 3.5, 4.2, "#12151a", "#0b0d10"],
+    [11, -150, 16, 20, "#507186", "#92b2bd"],
+    [23, -118, 10, 18, "#2e4c65", "#7796a3"],
+    [37, -88, 5, 12, "#203950", "#5d788a"],
+    [53, -60, 3, 7, "#142939", "#375569"],
+    [71, -38, 1, 4.8, "#091725", "#233f50"],
   ];
   for (const [seed, z, base, amp, top, bottom] of layers) {
     group.add(ridge(seed, z, base, amp, 0.018, new THREE.Color(top), new THREE.Color(bottom)));
@@ -320,6 +374,22 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   /* 墨湖 */
   const lake = createLake(moonDir, fogColor, fogDensity);
   group.add(lake);
+  // 山脚的雾带把远岸和湖面接起来
+  const fogBank = new THREE.Mesh(
+    new THREE.PlaneGeometry(230, 12),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `varying vec2 v; void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 v;void main(){
+       float y=v.y-.42+.028*sin(v.x*124.)+.016*sin(v.x*54.);
+       float fog=exp(-y*y*47.)*(.33+.15*sin(v.x*68.));
+       gl_FragColor=vec4(.17,.26,.32,fog);
+    }`,
+    }),
+  );
+  fogBank.position.set(0, 0.32, -34);
+  group.add(fogBank);
 
   /* 云气 */
   const clouds: Array<{ mesh: THREE.Mesh; speed: number; span: number }> = [];
@@ -328,17 +398,17 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
     const mat = new THREE.MeshBasicMaterial({
       map: inkCloudTexture(100 + i * 7),
       transparent: true,
-      opacity: 0.3 + cr() * 0.25,
+      opacity: 0.16 + cr() * 0.23,
       depthWrite: false,
       fog: false,
       color: i % 2 === 0 ? "#d8d2c4" : "#8e97a6",
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     const z = -34 - i * 16 - cr() * 8;
-    mesh.position.set(-120 + cr() * 240, 5 + cr() * 16, z);
-    mesh.scale.set(70 + cr() * 70, 12 + cr() * 12, 1);
+    mesh.position.set(-120 + cr() * 240, 1 + cr() * 8, z);
+    mesh.scale.set(70 + cr() * 70, 6 + cr() * 8, 1);
     group.add(mesh);
-    clouds.push({ mesh, speed: 0.35 + cr() * 0.5, span: 190 });
+    clouds.push({ mesh, speed: 0.12 + cr() * 0.32, span: 190 });
   }
 
   /* 星 */
@@ -370,7 +440,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   group.add(stars);
 
   /* 金尘 */
-  const dust = createDust(quality === "high" ? 700 : 380);
+  const dust = createDust(quality === "high" ? 270 : 110);
   group.add(dust.points);
 
   /* 鹤 */
@@ -393,33 +463,32 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
     cranes.add(c);
     craneMeshes.push(c);
   });
-  cranes.position.set(-70, 17, -46);
+  cranes.position.set(-39, 9, -46);
   group.add(cranes);
 
   /* 祭台：天圆地方 */
   const altar = new THREE.Group();
   const slabMat = new THREE.MeshStandardMaterial({ color: "#1a1610", roughness: 0.82, metalness: 0.25 });
-  const slab1 = new THREE.Mesh(new THREE.BoxGeometry(15.4, 0.5, 15.4), slabMat);
-  slab1.position.y = -0.25;
-  slab1.receiveShadow = true;
-  altar.add(slab1);
-  const slab2 = new THREE.Mesh(new THREE.BoxGeometry(17.2, 0.45, 17.2), slabMat);
-  slab2.position.y = -0.72;
-  slab2.receiveShadow = true;
-  altar.add(slab2);
-  const slab3 = new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.5, 19.6), slabMat);
-  slab3.position.y = -1.18;
-  altar.add(slab3);
+  // 同心石阶，让水镜的外缘与湖面相接
+  for (let i = 0; i < 3; i++) {
+    const slab = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.31 + 0.14 * i, 7.44 + 0.14 * i, 0.25, 128),
+      slabMat,
+    );
+    slab.position.y = -0.13 - 0.25 * i;
+    slab.receiveShadow = true;
+    altar.add(slab);
+  }
 
   const tex = altarTextures();
   const topPlate = new THREE.Mesh(
-    new THREE.PlaneGeometry(14.6, 14.6),
+    new THREE.CircleGeometry(7.3, 144),
     new THREE.MeshStandardMaterial({
       map: tex.map,
       bumpMap: tex.bump,
-      bumpScale: 1.6,
+      bumpScale: 0.42,
       roughness: 0.5,
-      metalness: 0.55,
+      metalness: 0.31,
     }),
   );
   topPlate.rotation.x = -Math.PI / 2;
@@ -428,13 +497,13 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   altar.add(topPlate);
 
   const goldMat = new THREE.MeshStandardMaterial({
-    color: "#d9b445",
+    color: "#d8b878",
     metalness: 1,
     roughness: 0.26,
     emissive: "#4a360c",
     emissiveIntensity: 0.7,
   });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.34, 0.085, 12, 160), goldMat);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.34, 0.047, 12, 160), goldMat);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.07;
   altar.add(ring);
@@ -445,8 +514,9 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   const flames: THREE.Sprite[] = [];
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const x = sx * 6.5;
-      const z = sz * 6.5;
+      if (sz === 1) continue;
+      const x = sx * 5.9;
+      const z = sz * 3.85;
       const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 0.56, 18), bronze);
       foot.position.set(x, 0.28, z);
       foot.castShadow = true;
@@ -465,7 +535,14 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
           fog: false,
         }),
       );
-      flame.position.set(x, 0.98, z);
+      flame.position.set(x, 1.03, z);
+      const wick = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 12, 12),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.5, 0.8) }),
+      );
+      wick.position.copy(flame.position);
+      wick.scale.set(1, 2.35, 1);
+      altar.add(wick);
       flame.scale.setScalar(1.2);
       altar.add(flame);
       flames.push(flame);
@@ -481,7 +558,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   const hemi = new THREE.HemisphereLight("#8fa3c4", "#1a140c", 0.8);
   group.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight("#ffe7b8", 1.35);
+  const keyLight = new THREE.DirectionalLight("#ffe7b8", 1.65);
   keyLight.position.copy(moonDir).multiplyScalar(42);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(quality === "high" ? 2048 : 1024, quality === "high" ? 2048 : 1024);
@@ -502,7 +579,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
 
   /* 月华如练：一束自上而下的柔光罩住祭台 */
   const pool = new THREE.SpotLight("#ffe2b0", 15, 48, 0.62, 0.9, 1.3);
-  pool.position.set(0, 17, 5);
+  pool.position.set(-4, 17, 5);
   pool.target.position.set(0, 0, 0);
   group.add(pool);
   group.add(pool.target);
@@ -513,7 +590,11 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
     moonDir,
     moonColor,
     keyLight,
-    update(t, dt) {
+    update(t, dt, focus, reveal, economy) {
+      pool.intensity = 40 + focus * 26 + reveal * 230;
+      fill.intensity = 0.95 + focus * 0.18;
+      hemi.intensity = 0.98 - focus * 0.24;
+      dust.points.geometry.setDrawRange(0, economy ? 60 : quality === "high" ? 270 : 110);
       (lake.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
       const dm = dust.points.material as THREE.ShaderMaterial;
       dm.uniforms.uTime.value = t;
@@ -521,9 +602,9 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
         c.mesh.position.x += c.speed * dt;
         if (c.mesh.position.x > c.span) c.mesh.position.x = -c.span;
       }
-      cranes.position.x += 2.4 * dt;
+      cranes.position.x += 1.5 * dt;
       if (cranes.position.x > 95) cranes.position.x = -110;
-      cranes.position.y = 17 + Math.sin(t * 0.3) * 0.8;
+      cranes.position.y = 9 + Math.sin(t * 0.3) * 0.8;
       for (const c of craneMeshes) {
         (c.material as THREE.ShaderMaterial).uniforms.uTime.value = t;
       }
@@ -532,7 +613,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
         l.intensity = 6 * f;
         flames[i].scale.setScalar(1.05 + 0.2 * f);
       });
-      haloBig.material.opacity = 0.11 + 0.03 * Math.sin(t * 0.6);
+      haloBig.material.opacity = 0.076 + 0.01 * Math.sin(t * 0.6);
     },
     setPixelRatio(pr) {
       dust.px.value = pr;

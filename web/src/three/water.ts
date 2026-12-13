@@ -29,6 +29,7 @@ uniform vec3 uMoonColor;
 uniform vec3 uFogColor;
 uniform float uFogDensity;
 uniform float uReflect;
+uniform float uFocus;
 uniform float uGlow;
 uniform sampler2D tNormal;
 uniform sampler2D tFlow;
@@ -84,7 +85,7 @@ void main() {
   vec2 slopeRipple = nRipple.xz / max(nRipple.y, 0.28);
 
   float dist = length(cameraPosition - vWorld);
-  float nearFade = smoothstep(24.0, 3.0, dist);
+  float nearFade = 1.-smoothstep(3.,24.,dist);
 
   /* 流动场：低频方向 + 碎浪通道 */
   vec3 flowTex = texture2D(tFlow, p * 0.075 + vec2(uTime * 0.006, -uTime * 0.004)).rgb;
@@ -98,7 +99,7 @@ void main() {
   vec3 nB = texture2D(tNormal, uvB).xyz * 2.0 - 1.0;
   vec2 slopeWater = (nA.xy + nB.xy * 0.8) * uNormalStrength * nearFade;
 
-  vec2 slope = slopeWater + slopeRipple;
+  vec2 slope = slopeWater*(1.-.78*uFocus) + slopeRipple*.39;
   vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
 
   vec3 V = normalize(cameraPosition - vWorld);
@@ -107,7 +108,7 @@ void main() {
 
   /* 反射：主采样 + 一次垂直方向的弱采样，得到轻微粗糙感，镜面不再死板 */
   vec4 uv = vUv;
-  uv.xy += n.xz * 0.18 * uv.w;
+  uv.xy += n.xz * 0.075 * uv.w;
   vec3 refl = texture2DProj(tDiffuse, uv).rgb;
   vec4 uv2 = vUv;
   uv2.xy += n.zx * 0.06 * uv2.w;
@@ -116,7 +117,7 @@ void main() {
   vec3 L = normalize(uMoonDir);
   vec3 H = normalize(L + V);
   float ndh = max(dot(n, H), 0.0);
-  float spec = pow(ndh, 340.0) * 1.45;
+  float spec = pow(ndh, 340.0) * .45;
   float sheen = pow(ndh, 26.0) * 0.07;
 
   /* 波纹斜面接光：哪里倾斜，哪里泛起一线碎金 */
@@ -126,9 +127,11 @@ void main() {
   float sparkle = smoothstep(0.94, 1.0, flowTex.b) * fres * 0.1;
 
   vec3 base = mix(uDeep, uTint, 0.14 + clamp(h0 * 5.0, -0.08, 0.24));
-  vec3 col = mix(base, refl, clamp(0.08 + fres * 0.78, 0.0, 0.9));
+  vec3 col = mix(base, refl, clamp(0.24 + fres * 0.61, 0.0, 0.9));
   col += uMoonColor * (spec + sheen + crest + sparkle);
-  col += uGlow * vec3(0.75, 0.22, 0.14) * (0.3 + fres);
+  float streak = sin(p.y*32.+flow.y*12.+sin(p.x*11.+uTime)*2.+uTime*1.1);
+  float path = exp(-pow(abs(p.x+flow.x*.46),2.)*2.)*(.07+.26*smoothstep(.62,1.,streak));
+  col += uMoonColor*(path*(1.-.6*uFocus)*(.6-.09*p.y)+.06*max(h0,0.)+uGlow*exp(-dot(p,p)*.13));
 
   float f = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
   col = mix(col, uFogColor, clamp(f, 0.0, 1.0));
@@ -146,7 +149,7 @@ export interface WaterOptions {
 export interface WaterHandle {
   mesh: Reflector;
   addRipple: (x: number, z: number, strength: number, time: number) => void;
-  update: (time: number) => void;
+  update: (time: number, focus: number) => void;
   setMoon: (dir: THREE.Vector3, color: THREE.Color) => void;
   setGlow: (v: number) => void;
   dispose: () => void;
@@ -164,17 +167,18 @@ export function createWater(opts: WaterOptions): WaterHandle {
       textureMatrix: { value: new THREE.Matrix4() },
       uTime: { value: 0 },
       uRipples: { value: ripples },
-      uDeep: { value: new THREE.Color("#06080b") },
-      uTint: { value: new THREE.Color("#1c232c") },
+      uDeep: { value: new THREE.Color("#0e2632") },
+      uTint: { value: new THREE.Color("#306275") },
       uMoonDir: { value: new THREE.Vector3(-0.3, 0.4, -0.85).normalize() },
       uMoonColor: { value: new THREE.Color("#ffe9b8") },
       uFogColor: { value: opts.fogColor.clone() },
       uFogDensity: { value: opts.fogDensity },
-      uReflect: { value: 0.85 },
+      uReflect: { value: 0.92 },
+      uFocus: { value: 0 },
       uGlow: { value: 0 },
       tNormal: { value: normalMap },
       tFlow: { value: flowMap },
-      uNormalStrength: { value: 0.7 },
+      uNormalStrength: { value: 0.27 },
       uFlowStrength: { value: 1 },
     },
     vertexShader: VERT,
@@ -201,7 +205,8 @@ export function createWater(opts: WaterOptions): WaterHandle {
       slots[cursor].set(x, z, time, strength);
       cursor = (cursor + 1) % MAX_RIPPLES;
     },
-    update(time) {
+    update(time, focus) {
+      uniforms.uFocus.value = focus;
       uniforms.uTime.value = time;
     },
     setMoon(dir, color) {
@@ -212,6 +217,9 @@ export function createWater(opts: WaterOptions): WaterHandle {
       uniforms.uGlow.value = v;
     },
     dispose() {
+      uniforms.tNormal.value.dispose();
+      uniforms.tFlow.value.dispose();
+      mesh.geometry.dispose();
       normalMap.dispose();
       flowMap.dispose();
       mesh.dispose();

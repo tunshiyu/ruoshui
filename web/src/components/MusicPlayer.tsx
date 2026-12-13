@@ -1,5 +1,6 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { COVER, CREDIT, POOL_NAME, type PoolId, player, TRACKS } from "../lib/player";
+import { StageIcon } from "./StageIcon";
 
 function fmt(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return "0:00";
@@ -14,11 +15,27 @@ const POOLS: PoolId[] = ["a", "b", "c"];
 export function MusicPlayer({ className = "mp" }: { className?: string }) {
   const s = useSyncExternalStore(player.subscribe, player.getSnapshot, player.getSnapshot);
   const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", dismiss);
+    };
+  }, [open]);
   const t = TRACKS.find((x) => x.id === s.trackId) ?? TRACKS[0];
   const label = s.playing ? t.title : s.enabled ? "轻触播放" : "音乐已关";
 
   return (
-    <div className={`${className}${open ? " open" : ""}`} data-player="">
+    <div ref={wrap} className={`${className}${open ? " open" : ""}`} data-player="">
       <button
         className="mp-play"
         type="button"
@@ -27,7 +44,14 @@ export function MusicPlayer({ className = "mp" }: { className?: string }) {
       >
         {s.playing ? "❚❚" : "▶"}
       </button>
-      <button className="mp-title" type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button
+        className="mp-title"
+        aria-label={`音乐 · ${label}`}
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {className.includes("compact") && <StageIcon name="music" />}
         <span className="mp-name">{label}</span>
         {s.playing && <span className="mp-pool">{POOL_NAME[t.pool]}</span>}
       </button>

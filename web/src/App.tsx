@@ -352,6 +352,7 @@ export default function App() {
     return (
       <>
         <Stage3DView
+          blocked={settingsOpen || profileOpen || historyOpen || !!share3d}
           profile={effectiveProfile}
           isDemo={isDemo}
           cfg={cfg}

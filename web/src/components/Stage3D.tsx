@@ -11,13 +11,15 @@ import { engineButtonLabel } from "../lib/result";
 import { archiveOf, nextAttempt, patchHistoryEngine, saveHistoryEntry } from "../lib/storage";
 import { copyText } from "../lib/util";
 import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination";
+import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
 import { type Phase, Stage3D } from "../three/stage";
-import { Masthead } from "./Chrome";
 import { MusicPlayer } from "./MusicPlayer";
 import { SoundToggle } from "./SoundToggle";
+import { StageIcon } from "./StageIcon";
 import type { UiProfile } from "./screens/ProfileScreen";
 
 interface Props {
+  blocked: boolean;
   profile: UiProfile;
   /** 没有本地档案时套用试玩档案 */
   isDemo: boolean;
@@ -36,6 +38,7 @@ interface Props {
 const CATEGORIES: Category[] = ["事业", "感情", "财富", "学业", "决策"];
 
 export function Stage3DView({
+  blocked,
   profile,
   isDemo,
   cfg,
@@ -61,7 +64,40 @@ export function Stage3DView({
   const [hover, setHover] = useState<Pick | null>(null);
   const [selected, setSelected] = useState<GuaKey | null>(null);
   const [auto, setAuto] = useState(false);
-  const [folded, setFolded] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [sheet, setSheet] = useState<Sheet>("half");
+  const [focused, setFocused] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const drag = useRef<number | null>(null);
+  const activeReading = useRef<Reading | null>(null);
+  const handle = (
+    <button
+      type="button"
+      className="s3-handle"
+      aria-label={sheet === "peek" ? "展开面板" : sheet === "full" ? "恢复面板" : "收起面板"}
+      aria-expanded={sheet !== "peek"}
+      onClick={(e) => {
+        if (e.detail === 0) setSheet((current) => sheetAfterDrag(current, 0));
+      }}
+      onPointerDown={(e) => {
+        drag.current = e.clientY;
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+      onPointerUp={(e) => {
+        const y = drag.current;
+        if (y === null) return;
+        drag.current = null;
+        setSheet((current) => sheetAfterDrag(current, e.clientY - y));
+      }}
+    >
+      <span />
+      {sheet === "peek" && (phase === "result" ? "展开断曰" : "写下心中所问")}
+    </button>
+  );
   const [histId, setHistId] = useState<number | undefined>(undefined);
   const [ai, setAi] = useState<{ state: "idle" | "pending" | "done" | "fail"; text: string; reason: string }>(
     {
@@ -88,11 +124,19 @@ export function Stage3DView({
     const canvas = canvasRef.current;
     const wrap = wrapRef.current;
     if (!canvas || !wrap) return;
+    const unavailable = () => {
+      stageRef.current?.dispose();
+      stageRef.current = null;
+      stage = null;
+      setGlError(true);
+      setReady(false);
+    };
+    canvas.addEventListener("webglcontextlost", unavailable);
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     const hash = window.location.hash;
     const forced = hash.includes("low") ? "low" : hash.includes("high") ? "high" : null;
     let stage: Stage3D | null = null;
-    let ro: ResizeObserver | null = null;
+    let chime = 0;
     /* 先让首帧 UI 画出来，再初始化 WebGL：shader 编译很重，不能抢在首屏前面 */
     const init = () => {
       try {
@@ -101,22 +145,29 @@ export function Stage3DView({
           events: {
             onPhase: (p) => {
               setPhase(p);
+              setSheet("half");
+              setFocused(false);
+              window.clearTimeout(chime);
               player.setScene(p === "idle" ? "idle" : p === "result" ? "result" : "casting");
               if (p === "casting") sound.play("bell");
               if (p === "revealing") sound.play("paper");
               if (p === "result") {
-                sound.play("seal");
-                player.duckPulse();
-                window.setTimeout(() => sound.play("bell"), 180);
+                chime = window.setTimeout(() => sound.play("bell"), 180);
               }
+            },
+            onBusy: setBusy,
+            onCue: (event) => {
+              sound.play(event === "land" ? "water" : event);
+              player.duckPulse();
             },
             onLine: (i) => {
               setLineIndex(i);
-              sound.play("water");
-              player.duckPulse();
             },
             onHover: (p) => setHover(p),
-            onSelect: (k) => setSelected(k),
+            onSelect: (k) => {
+              setSelected(k);
+              if (k) setSheet((current) => (current === "full" ? "half" : current));
+            },
           },
         });
       } catch (err) {
@@ -125,56 +176,95 @@ export function Stage3DView({
         return;
       }
       stageRef.current = stage;
-      ro = new ResizeObserver(() => stage?.resize(wrap.clientWidth, wrap.clientHeight));
-      ro.observe(wrap);
+      setReady(true);
     };
     const timer = window.setTimeout(init, 60);
     return () => {
+      player.setLoadDuck(false);
+      canvas.removeEventListener("webglcontextlost", unavailable);
       window.clearTimeout(timer);
-      ro?.disconnect();
+      window.clearTimeout(chime);
       stage?.dispose();
       stageRef.current = null;
     };
   }, []);
 
-  /* 自动连掷 */
-  /* 梅花时间卦不需要掷钱：六爻按时间自动成卦 */
-  const timeMethod = reading?.meta.method === "time";
-  const autoToss = auto || timeMethod;
-
   useEffect(() => {
-    if (!autoToss || phase !== "casting" || lineIndex >= 5) return;
-    const id = window.setTimeout(
-      () => {
-        if (!timeMethod) {
-          sound.play("coin");
-          player.duckPulse();
-        }
-        void stageRef.current?.toss();
-      },
-      timeMethod ? 420 : 650,
-    );
-    return () => window.clearTimeout(id);
-  }, [autoToss, timeMethod, phase, lineIndex]);
-
-  /* 空格掷钱 */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = document.activeElement?.tagName;
-      if (e.code !== "Space" || tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
-      e.preventDefault();
-      if (phase === "casting" && !timeMethod) {
-        sound.play("coin");
-        player.duckPulse();
-        void stageRef.current?.toss();
+    const stage = stageRef.current,
+      wrap = wrapRef.current,
+      panel = panelRef.current;
+    if (!ready || !stage || !wrap || !panel) return;
+    const resize = () => {
+      const rect = panel.getBoundingClientRect();
+      const w = wrap.clientWidth;
+      const stacked = w <= 900;
+      const panelWidth = phase === "idle" ? rect.right : panel.offsetHeight < 72 ? 0 : w - rect.left;
+      stage.resize({
+        width: w,
+        height: wrap.clientHeight,
+        panelWidth,
+        panelHeight: panel.offsetHeight + 12,
+        stacked,
+      });
+      wrap.style.setProperty("--panel-h", `${panel.offsetHeight}px`);
+    };
+    const viewport = window.visualViewport;
+    let keyboard = false;
+    const fitViewport = () => {
+      if (viewport && viewport.height < window.innerHeight * 0.78 && wrap.querySelector("textarea:focus")) {
+        keyboard = true;
+        setSheet("full");
+      } else if (keyboard && viewport && viewport.height >= window.innerHeight * 0.9) {
+        keyboard = false;
+        setSheet("half");
       }
+      wrap.style.height = viewport ? `${viewport.height}px` : "100dvh";
+      wrap.style.top = viewport ? `${viewport.offsetTop}px` : "0";
+      resize();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(panel);
+    observer.observe(wrap);
+    viewport?.addEventListener("resize", fitViewport);
+    viewport?.addEventListener("scroll", fitViewport);
+    fitViewport();
+    return () => {
+      observer.disconnect();
+      viewport?.removeEventListener("resize", fitViewport);
+      viewport?.removeEventListener("scroll", fitViewport);
+    };
+  }, [ready, phase]);
+
+  useEffect(() => {
+    if (ready) stageRef.current?.preview(method === "time", focused && phase === "idle");
+  }, [method, focused, ready, phase]);
+
+  const timeMethod = reading?.meta.method === "time";
+  useEffect(() => {
+    if (!selected || sheet === "peek") return;
+    panelRef.current?.querySelector(".s3-gua-detail")?.scrollIntoView({ block: "nearest" });
+  }, [selected, sheet]);
+  useEffect(() => {
+    if (!(auto || timeMethod) || busy || blocked || phase !== "casting" || lineIndex >= 5) return;
+    const id = window.setTimeout(() => void stageRef.current?.toss(), timeMethod ? delays.time : delays.coin);
+    return () => window.clearTimeout(id);
+  }, [auto, timeMethod, busy, phase, lineIndex, blocked]);
+
+  useEffect(() => {
+    if (phase !== "casting" || timeMethod) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!acceptSpace(e, blocked || !!wrapRef.current?.querySelector(".mp.open"))) return;
+      e.preventDefault();
+      void stageRef.current?.toss();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, timeMethod]);
+  }, [phase, timeMethod, blocked]);
 
   const cast = useCallback(
     (q: string, cat: Category, m: Method) => {
+      const stage = stageRef.current;
+      if (!stage || stage.currentPhase === "casting" || stage.currentPhase === "revealing") return;
       const hkey = fnv1a(`${profile.key}|${q}|${cat}`).toString(36);
       const attempt = nextAttempt(hkey);
       const data = localFuse(profile, q, cat, m, attempt, new Date());
@@ -184,8 +274,8 @@ export function Stage3DView({
       setReading(data);
       setLineIndex(-1);
       setAi({ state: "idle", text: "", reason: "" });
-      setFolded(false);
-      stageRef.current?.setReading(data, q);
+      activeReading.current = data;
+      stage.setReading(data, q);
     },
     [profile],
   );
@@ -200,7 +290,6 @@ export function Stage3DView({
       toast("问题请控制在 60 字以内");
       return;
     }
-    sound.play("bell");
     cast(q, category, method);
   }
 
@@ -218,6 +307,7 @@ export function Stage3DView({
   });
 
   function onDaily() {
+    if (!ready) return;
     if (dailyDone) {
       toast("今日已起过卦，明日再来");
       return;
@@ -230,7 +320,6 @@ export function Stage3DView({
     setDailyDone(true);
     const q = "今日一卦：今天最需要注意什么？";
     setQuestion(q);
-    sound.play("bell");
     cast(q, "决策", "coin");
   }
 
@@ -240,6 +329,7 @@ export function Stage3DView({
   }
 
   function onReask() {
+    activeReading.current = null;
     stageRef.current?.reset();
     setReading(null);
     setLineIndex(-1);
@@ -287,10 +377,11 @@ export function Stage3DView({
         ),
       );
       if (patch) onQuota(patch);
-      setAi({ state: "done", text, reason: "" });
+      if (activeReading.current === reading) setAi({ state: "done", text, reason: "" });
       patchHistoryEngine(histId, { data: reading, engine: "ai", aiText: text, fallbackReason: "", histId });
     } catch (err) {
-      setAi({ state: "fail", text: "", reason: err instanceof Error ? err.message : String(err) });
+      if (activeReading.current === reading)
+        setAi({ state: "fail", text: "", reason: err instanceof Error ? err.message : String(err) });
     }
   }
 
@@ -329,138 +420,155 @@ export function Stage3DView({
   }
 
   return (
-    <div className="stage3d" ref={wrapRef}>
-      <canvas className="stage3d-canvas" ref={canvasRef} />
-      <Masthead />
-
+    <div
+      className="stage3d"
+      ref={wrapRef}
+      data-phase={phase}
+      data-sheet={sheet}
+      data-ready={ready}
+      inert={blocked}
+    >
+      <canvas aria-label="月夜水镜，拖动旋转，缩放查看" className="stage3d-canvas" ref={canvasRef} />
       <header className="s3-top">
         <div className="s3-brand">
+          <StageIcon name="mark" />
           <b>上善若水</b>
-          <span>三维象数台</span>
+          <span>象数推理台</span>
         </div>
         <div className="s3-top-right">
-          <MusicPlayer />
-          <SoundToggle className="s3-btn" />
+          <MusicPlayer className="mp compact" />
+          <SoundToggle className="s3-tool" />
           <button
-            className="s3-btn"
+            className="s3-tool"
             type="button"
+            aria-label="引擎设置"
             title={engineButtonLabel(cfg, quota)}
             onClick={onOpenSettings}
           >
-            <span className="lbl-full">{engineButtonLabel(cfg, quota)}</span>
-            <span className="lbl-short">引擎</span>
+            <StageIcon name="settings" />
+            <span>引擎</span>
           </button>
-          <button className="s3-btn" type="button" onClick={onOpenHistory}>
-            卦档
+          <button className="s3-tool" type="button" aria-label="卦档" onClick={onOpenHistory}>
+            <StageIcon name="book" />
+            <span>卦档</span>
           </button>
         </div>
       </header>
-
+      <button
+        type="button"
+        className="s3-home"
+        aria-label="恢复默认视角"
+        title="恢复默认视角"
+        onClick={() => stageRef.current?.restore()}
+      >
+        <StageIcon name="view" />
+      </button>
       {phase === "idle" && (
-        <section className="s3-panel s3-ask">
-          <span className="s3-seal" aria-hidden="true">
-            {"若\n水"}
-          </span>
-          <div className="s3-ask-head">
-            <span className="s3-tag">观象 · 玩辞 · 断曰</span>
-            <h1>观其象而玩其辞</h1>
-            <p>
-              一事一问，铜钱落水，六爻成象
-              <span className="s3-sub2">易经 × 八字 × 人格，同一套算法</span>
-            </p>
-          </div>
-          <div className="s3-profile-row">
-            <span className={`s3-profile-tag${isDemo ? " demo" : ""}`}>{isDemo ? "试玩档案" : "命盘"}</span>
-            <span className="s3-profile-brief">{brief}</span>
-            <button className="s3-link" type="button" onClick={onOpenProfile}>
-              {isDemo ? "立命盘" : "修改"}
-            </button>
-          </div>
-          <textarea
-            value={question}
-            maxLength={60}
-            placeholder="例如：三个月内我该不该接受那个新项目的机会？"
-            onChange={(e) => {
-              const v = e.target.value;
-              setQuestion(v);
-              if (v.trim()) setCategory(detectCategory(v));
-            }}
-          />
-          <div className="s3-row">
-            <label className="s3-field">
-              <span>领域</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
-                {CATEGORIES.map((c) => (
-                  <option value={c} key={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
+        <section key="ask" ref={panelRef} className="s3-panel s3-ask">
+          {handle}
+          <div className="s3-sheet-content">
+            <div className="s3-ask-head">
+              <div className="s3-kicker">月映万象 · 水静心明</div>
+              <h1>
+                观其象而玩其辞
+                <span className="s3-stamp" aria-hidden="true">
+                  若水
+                </span>
+              </h1>
+              <p>一事一问，{method === "coin" ? "铜钱落水，六爻成象" : "以时取数，静候成象"}</p>
+            </div>
+            <div className="s3-prompt">
+              <div className="s3-labels">
+                <label htmlFor="s3-question">心中所问</label>
+                <button className="s3-birth" type="button" onClick={onOpenProfile} title={brief}>
+                  <StageIcon name="profile" />
+                  {isDemo ? "试玩档案 · 立命盘" : "我的命盘 · 修改"}
+                  <span aria-hidden="true">›</span>
+                </button>
+              </div>
+              <textarea
+                id="s3-question"
+                value={question}
+                maxLength={60}
+                placeholder="例如，我该接受新的工作机会吗？"
+                onFocus={() => {
+                  setFocused(true);
+                }}
+                onBlur={() => {
+                  setFocused(false);
+                }}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setQuestion(v);
+                  if (v.trim()) setCategory(detectCategory(v));
+                }}
+              />
+              <div className="s3-under">
+                <label className="s3-field">
+                  领域
+                  <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+                    {CATEGORIES.map((c) => (
+                      <option value={c} key={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <span>{question.length} / 60</span>
+              </div>
+            </div>
             <div className="s3-methods">
-              <button
-                type="button"
-                className={method === "coin" ? "on" : ""}
-                onClick={() => setMethod("coin")}
-              >
+              <button type="button" aria-pressed={method === "coin"} onClick={() => setMethod("coin")}>
+                <StageIcon name="coin" />
                 铜钱摇卦
               </button>
-              <button
-                type="button"
-                className={method === "time" ? "on" : ""}
-                onClick={() => setMethod("time")}
-              >
+              <button type="button" aria-pressed={method === "time"} onClick={() => setMethod("time")}>
+                <StageIcon name="time" />
                 梅花时间卦
               </button>
             </div>
+            <button className="s3-primary s3-cta" type="button" disabled={!ready} onClick={onCast}>
+              {ready ? "入局起卦" : "水镜初启…"}
+              <StageIcon name="arrow" />
+            </button>
+            <button className="s3-daily" type="button" onClick={onDaily} disabled={!ready || dailyDone}>
+              <StageIcon name="daily" />
+              {dailyDone ? "今日已起卦 · 明日再来" : "今日一卦"}
+            </button>
+            <p className="s3-note">
+              仅供娱乐，档案仅存本地。使用 AI 时，问题与命盘摘要经代理转发。
+              <span>原创设计 · 盆鱼宴杭州分宴</span>
+            </p>
           </div>
-          <ol className="s3-steps">
-            <li>
-              <i>一</i>书问
-            </li>
-            <li>
-              <i>二</i>掷钱
-            </li>
-            <li>
-              <i>三</i>观象
-            </li>
-          </ol>
-          <button className="s3-primary s3-cta" type="button" onClick={onCast}>
-            入局起卦
-          </button>
-          <button className="s3-ghost" type="button" onClick={onDaily} disabled={dailyDone}>
-            {dailyDone ? "今日已起卦 · 明日再来" : "今日一卦 · 每日一次"}
-          </button>
-          <p className="s3-note">
-            民俗娱乐演绎，不构成决策依据；档案仅存本地，启用 AI 时问题与命盘摘要经代理转发。
-            <span className="s3-credit">原创设计 · 作者：盆鱼宴杭州分宴</span>
-          </p>
         </section>
       )}
-
-      {phase === "casting" && reading && (
-        <section className="s3-panel s3-cast">
+      {(phase === "casting" || phase === "revealing") && reading && (
+        <section ref={panelRef} className="s3-panel s3-cast">
           <h1 className="s3-q">「{question}」</h1>
-          <div className="s3-lines">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <i key={i} className={i < linesDone ? "on" : ""} />
+          <div className="s3-lines" role="img" aria-label={`已成 ${linesDone} 爻`}>
+            {reading.cast.lines.map((v, i) => (
+              <i
+                key={lineName(v, i)}
+                className={
+                  i < linesDone ? `on ${v % 2 ? "yang" : "yin"} ${v === 6 || v === 9 ? "moving" : ""}` : ""
+                }
+              />
             ))}
           </div>
-          <div className="s3-tip">
-            {timeMethod
-              ? "梅花时间卦 · 依时成卦中……"
-              : `第 ${Math.min(linesDone + 1, 6)} 爻 · 点击水面或按钮掷钱（空格亦可）`}
+          <div className="s3-tip" aria-live="polite">
+            {phase === "revealing"
+              ? "六爻已成 · 静观其象"
+              : timeMethod
+                ? "梅花时间卦 · 依时成象"
+                : `第 ${Math.min(linesDone + 1, 6)} 爻 · ${busy ? "铜钱落水，静候成爻" : auto ? "自动连掷中" : coarse ? "轻触水面掷钱" : "点击水面或按空格掷钱"}`}
           </div>
-          {!timeMethod && (
+          {!timeMethod && phase === "casting" && (
             <div className="s3-row">
               <button
                 className="s3-primary"
                 type="button"
-                onClick={() => {
-                  sound.play("coin");
-                  player.duckPulse();
-                  void stageRef.current?.toss();
-                }}
+                disabled={busy}
+                onClick={() => void stageRef.current?.toss()}
               >
                 掷钱
               </button>
@@ -472,125 +580,128 @@ export function Stage3DView({
           )}
         </section>
       )}
-
-      {phase === "revealing" && (
-        <section className="s3-panel s3-cast">
-          <h1 className="s3-q">「{question}」</h1>
-          <div className="s3-tip">六爻已成 · 观象推演中……</div>
-        </section>
-      )}
-
       {phase === "result" && reading && (
-        <section className={`s3-panel s3-result${folded ? " folded" : ""}`}>
-          <button className="s3-fold-toggle" type="button" onClick={() => setFolded((f) => !f)}>
-            {folded ? "展开断曰" : "收起"}
+        <section key="result" ref={panelRef} className="s3-panel s3-result">
+          {handle}
+          <button
+            className="s3-fold-toggle"
+            type="button"
+            aria-expanded={sheet !== "peek"}
+            onClick={() => setSheet(sheet === "peek" ? "half" : "peek")}
+          >
+            {sheet === "peek" ? "展开断曰" : "收起"}
           </button>
-          <h1 className="s3-q s3-q-result">「{question}」</h1>
-          <div className="s3-verdict">
-            <b>{reading.verdict.word}</b>
-            <span>{reading.verdict.sub}</span>
-          </div>
-          <p className="s3-line">{reading.verdict.line}</p>
-          <div className="s3-triad">
-            <span>势 · {reading.tide.val}</span>
-            <span>机 · {reading.moment.val}</span>
-            <span>己 · {reading.self.val}</span>
-          </div>
-          <div className="s3-yiji">
-            <div>
-              <i>宜</i>
-              <span>{favorText(reading.meta.category)}</span>
+          <div className="s3-sheet-content">
+            <div className="s3-kicker">断曰 · {reading.ben.name}</div>
+            <h1 className="s3-q s3-q-result">「{question}」</h1>
+            <div className="s3-verdict">
+              <b>{reading.verdict.word}</b>
+              <span>{reading.verdict.sub}</span>
             </div>
-            <div>
-              <i>忌</i>
-              <span>{avoidText(reading.meta.category)}</span>
+            <p className="s3-line">{reading.verdict.line}</p>
+            <div className="s3-triad">
+              <span>势 · {reading.tide.val}</span>
+              <span>机 · {reading.moment.val}</span>
+              <span>己 · {reading.self.val}</span>
             </div>
-          </div>
-          <div className="s3-acts-head">先 做 三 件 事</div>
-          <ol className="s3-acts">
-            {reading.acts.slice(0, 3).map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ol>
-          <div className="s3-guas">
-            {reading.guas.map((g) => (
-              <button
-                key={g.key}
-                type="button"
-                className={selected === g.key ? "on" : ""}
-                onClick={() => stageRef.current?.selectGua(selected === g.key ? null : g.key)}
-              >
-                <i>{g.label}</i>
-                <b>{g.gua.name}</b>
-                <span>{g.pos}</span>
-              </button>
-            ))}
-          </div>
-          {selCard && (
-            <div className="s3-gua-detail">
-              <b>
-                {selCard.label}「{selCard.gua.name}」
-              </b>
-              <p>卦辞：{selCard.gua.guaci}</p>
-              <p>{selCard.gua.jian}</p>
-              <p className="s3-adv">{selCard.gua.adv}</p>
+            <div className="s3-yiji">
+              <div>
+                <i>宜</i>
+                <span>{favorText(reading.meta.category)}</span>
+              </div>
+              <div>
+                <i>忌</i>
+                <span>{avoidText(reading.meta.category)}</span>
+              </div>
             </div>
-          )}
-          <details className="s3-fold">
-            <summary>推理链</summary>
-            <ol>
-              {reading.chain.map((s) => (
-                <li key={s.tag}>
-                  <i>{s.tag}</i>
-                  {s.text}
-                </li>
-              ))}
-            </ol>
-          </details>
-          <details className="s3-fold">
-            <summary>行动清单</summary>
-            <ol>
-              {reading.acts.map((a) => (
+            <div className="s3-acts-head">先 做 三 件 事</div>
+            <ol className="s3-acts">
+              {reading.acts.slice(0, 3).map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ol>
-          </details>
-          <div className="s3-ai">
-            {ai.state === "done" && <p className="s3-ai-text">{ai.text}</p>}
-            {ai.state === "pending" && <p className="s3-ai-pending">AI 断语推演中，约需数秒……</p>}
-            {ai.state === "fail" && (
-              <p className="s3-ai-fail">AI 断语未生成：{ai.reason}。本地推演不受影响。</p>
+            <h2 className="s3-acts-head">观 象 释 卦</h2>
+            <div className="s3-guas">
+              {reading.guas.map((g) => (
+                <button
+                  key={g.key}
+                  aria-pressed={selected === g.key}
+                  type="button"
+                  className={selected === g.key ? "on" : ""}
+                  onClick={() => stageRef.current?.selectGua(selected === g.key ? null : g.key)}
+                >
+                  <i>{g.label}</i>
+                  <b>{g.gua.name}</b>
+                  <span>{g.pos}</span>
+                </button>
+              ))}
+            </div>
+            {selCard && (
+              <div className="s3-gua-detail">
+                <b>
+                  {selCard.label}「{selCard.gua.name}」
+                </b>
+                <p>卦辞：{selCard.gua.guaci}</p>
+                <p>{selCard.gua.jian}</p>
+                <p className="s3-adv">{selCard.gua.adv}</p>
+              </div>
             )}
-            <button
-              className="s3-btn"
-              type="button"
-              onClick={() => void askAI()}
-              disabled={ai.state === "pending"}
-            >
-              {ai.state === "pending" ? "AI 推演中……" : "AI 断语"}
-            </button>
-          </div>
-          <div className="s3-row">
-            <button className="s3-primary" type="button" onClick={onAgain}>
-              再起一卦
-            </button>
-            <button className="s3-btn" type="button" onClick={onReask}>
-              换一问
-            </button>
-            <button className="s3-btn" type="button" onClick={() => void onCopy()}>
-              复制断曰
-            </button>
-            <button className="s3-btn" type="button" onClick={() => onShare(reading, question)}>
-              分享卦签
-            </button>
+            <details className="s3-fold">
+              <summary>推理链</summary>
+              <ol>
+                {reading.chain.map((s) => (
+                  <li key={s.tag}>
+                    <i>{s.tag}</i>
+                    {s.text}
+                  </li>
+                ))}
+              </ol>
+            </details>
+            <details className="s3-fold">
+              <summary>行动清单</summary>
+              <ol>
+                {reading.acts.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ol>
+            </details>
+            <div className="s3-ai">
+              {ai.state === "done" && <p className="s3-ai-text">{ai.text}</p>}
+              {ai.state === "pending" && <p className="s3-ai-pending">AI 断语推演中，约需数秒……</p>}
+              {ai.state === "fail" && (
+                <p className="s3-ai-fail">AI 断语未生成：{ai.reason}。本地推演不受影响。</p>
+              )}
+              <button
+                className="s3-btn"
+                type="button"
+                onClick={() => void askAI()}
+                disabled={ai.state === "pending"}
+              >
+                {ai.state === "pending" ? "AI 推演中……" : "AI 断语"}
+              </button>
+            </div>
+            <div className="s3-row s3-actions">
+              <button className="s3-primary" type="button" onClick={onAgain}>
+                再起一卦
+              </button>
+              <button className="s3-btn" type="button" onClick={onReask}>
+                换一问
+              </button>
+              <button className="s3-btn" type="button" onClick={() => void onCopy()}>
+                复制断曰
+              </button>
+              <button className="s3-btn" type="button" onClick={() => onShare(reading, question)}>
+                分享卦签
+              </button>
+            </div>
           </div>
         </section>
       )}
 
       {hoverText && <div className="s3-hover">{hoverText}</div>}
-      <div className="s3-hint">
-        {coarse ? "拖拽旋转 · 双指缩放 · 点击水面起涟漪" : "拖拽旋转 · 滚轮缩放 · 点击水面起涟漪"}
-      </div>
+      {phase === "idle" && (
+        <div className="s3-hint">{coarse ? "轻触水面 · 双指缩放" : "拖动旋转　·　滚轮缩放　·　轻触水面"}</div>
+      )}
     </div>
   );
 }

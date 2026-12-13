@@ -49,9 +49,9 @@ export function moonTexture(): THREE.CanvasTexture {
   const { c, g } = canvas2d(S, S);
   const r = rng(20261124);
   const base = g.createRadialGradient(S * 0.42, S * 0.4, S * 0.05, S / 2, S / 2, S / 2);
-  base.addColorStop(0, "#f7ebc8");
-  base.addColorStop(0.55, "#e8d49c");
-  base.addColorStop(1, "#c9a55c");
+  base.addColorStop(0, "#fff6e2");
+  base.addColorStop(0.55, "#f7e3b9");
+  base.addColorStop(1, "#d5b87e");
   g.fillStyle = base;
   g.beginPath();
   g.arc(S / 2, S / 2, S / 2 - 2, 0, TAU);
@@ -67,6 +67,23 @@ export function moonTexture(): THREE.CanvasTexture {
     grd.addColorStop(1, "rgba(120,96,56,0)");
     g.fillStyle = grd;
     g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  // 多尺度月海纹理，沿明暗交界加细小环形山
+  const image = g.getImageData(0, 0, S, S);
+  const layers = [4, 9, 20, 46, 110].map((n, i) => periodicNoise(n, 817 + i));
+  for (let i = 0; i < S * S; i++) {
+    let n = 0;
+    for (let j = 0; j < layers.length; j++)
+      n += (layers[j]((i % S) / S, Math.floor(i / S) / S) * 0.5) / (j + 1);
+    const shade = 1 - 0.56 * Math.max(0, n + 0.25);
+    for (let k = 0; k < 3; k++) image.data[i * 4 + k] *= shade;
+  }
+  g.putImageData(image, 0, 0);
+  for (let i = 0; i < 900; i++) {
+    g.beginPath();
+    g.arc(r() * S, r() * S, 0.5 + 5 * r() ** 3, 0, TAU);
+    g.strokeStyle = "rgba(111,87,58,.12)";
+    g.stroke();
   }
   g.globalCompositeOperation = "source-over";
   return texFrom(c);
@@ -96,6 +113,13 @@ export function inkCloudTexture(seed: number): THREE.CanvasTexture {
     g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
     g.restore();
   }
+  // 羽化云片边界，避免横向接缝
+  g.globalCompositeOperation = "destination-in";
+  const fade = g.createRadialGradient(W / 2, H / 2, 25, W / 2, H / 2, H / 2);
+  fade.addColorStop(0, "white");
+  fade.addColorStop(1, "transparent");
+  g.fillStyle = fade;
+  g.fillRect(0, 0, W, H);
   return texFrom(c);
 }
 
@@ -298,9 +322,9 @@ export function altarTextures(): { map: THREE.CanvasTexture; bump: THREE.CanvasT
   const { c: cb, g: gb } = canvas2d(S, S);
 
   const base = g.createRadialGradient(half, half, 60, half, half, half * 1.35);
-  base.addColorStop(0, "#2a2218");
-  base.addColorStop(0.6, "#1b1610");
-  base.addColorStop(1, "#0e0b08");
+  base.addColorStop(0, "#213746");
+  base.addColorStop(0.6, "#152730");
+  base.addColorStop(1, "#08111a");
   g.fillStyle = base;
   g.fillRect(0, 0, S, S);
 
@@ -392,12 +416,22 @@ export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
   const { c, g } = canvas2d(S, S);
   const half = S / 2;
   const base = g.createRadialGradient(half * 0.8, half * 0.75, 10, half, half, half);
-  base.addColorStop(0, "#d6ad55");
-  base.addColorStop(0.55, "#a47d33");
-  base.addColorStop(1, "#5d4519");
+  base.addColorStop(0, "#efd090");
+  base.addColorStop(0.55, "#bd8b50");
+  base.addColorStop(1, "#82633d");
   g.fillStyle = base;
   g.fillRect(0, 0, S, S);
 
+  const verdigris = periodicNoise(13, 69);
+  const corrosion = periodicNoise(52, 18);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const amount = verdigris(x / S, y / S) * 0.65 + corrosion(x / S, y / S) * 0.35;
+      if (amount > 0.28) {
+        g.fillStyle = `rgba(24,86,76,${(amount - 0.28) * 1.45})`;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
   /* 外缘 */
   g.strokeStyle = "rgba(40,26,8,0.75)";
   g.lineWidth = 12;
@@ -564,12 +598,22 @@ export function plaqueTexture(card: GuaCard): THREE.CanvasTexture {
   const H = 640;
   const { c, g } = canvas2d(W, H);
   const base = g.createLinearGradient(0, 0, 0, H);
-  base.addColorStop(0, "#1b1610");
-  base.addColorStop(1, "#0b0907");
+  base.addColorStop(0, "#503424");
+  base.addColorStop(1, "#1e110c");
   g.fillStyle = base;
   g.fillRect(0, 0, W, H);
 
-  g.strokeStyle = "rgba(201,162,39,0.9)";
+  const wood = rng(53);
+  for (let i = 0; i < 460; i++) {
+    const x = wood() * W;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.bezierCurveTo(x - 12, 175, x + 20, 425, x + 4, H);
+    g.strokeStyle = wood() > 0.5 ? "rgba(240,186,113,.09)" : "rgba(18,8,4,.15)";
+    g.lineWidth = wood() * 2;
+    g.stroke();
+  }
+  g.strokeStyle = "#d8b878";
   g.lineWidth = 4;
   g.strokeRect(14, 14, W - 28, H - 28);
   g.strokeStyle = "rgba(201,162,39,0.35)";
@@ -588,7 +632,7 @@ export function plaqueTexture(card: GuaCard): THREE.CanvasTexture {
   g.shadowColor = "rgba(227,201,107,0.55)";
   g.shadowBlur = 26;
   g.fillStyle = "#f0d27a";
-  g.fillText(card.gua.name, W / 2, 186);
+  g.fillText(card.gua.name, W / 2, 186, W - 72);
   g.shadowBlur = 0;
 
   /* 六爻：自下而上 */
@@ -625,12 +669,18 @@ export function titleTexture(title: string, sub: string): THREE.CanvasTexture {
   g.textBaseline = "middle";
   g.shadowColor = "rgba(227,201,107,0.7)";
   g.shadowBlur = 30;
+  g.shadowColor = "rgba(3,9,16,.95)";
+  g.shadowBlur = 16;
   g.font = `150px ${FONT}`;
   g.fillStyle = "#f6dfa0";
+  g.lineWidth = 10;
+  g.strokeStyle = "#0b1621";
+  g.strokeText(title, W / 2, 128);
   g.fillText(title, W / 2, 128);
   g.shadowBlur = 0;
   g.font = `44px ${FONT}`;
   g.fillStyle = "rgba(239,229,205,0.85)";
+  g.strokeText(sub, W / 2, 258);
   g.fillText(sub, W / 2, 258);
   return texFrom(c);
 }

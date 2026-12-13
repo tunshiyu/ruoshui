@@ -13,10 +13,10 @@ const GradeShader = {
     tDiffuse: { value: null as THREE.Texture | null },
     uSun: { value: new THREE.Vector2(0.5, 0.5) },
     uSunVis: { value: 1 },
-    uScatter: { value: 0.2 },
+    uScatter: { value: 0.065 },
     uTime: { value: 0 },
     uVignette: { value: 0.55 },
-    uGrain: { value: 0.028 },
+    uGrain: { value: 0.0025 },
     uFlash: { value: 0 },
   },
   vertexShader: /* glsl */ `
@@ -50,17 +50,17 @@ const GradeShader = {
         float k = float(i) / float(TAPS);
         vec3 s = texture2D(tDiffuse, vUv + dir * k * 0.86).rgb;
         float lum = dot(s, vec3(0.299, 0.587, 0.114));
-        acc += s * max(lum - 0.8, 0.0) * w;
+        acc += min(s,vec3(1.1))*clamp(lum-.76,0.,.48)*w;
         w *= 0.9;
       }
-      col += acc * uScatter * uSunVis * smoothstep(1.15, 0.0, dist);
+      col += acc * uScatter * uSunVis * (1.-smoothstep(.02,.24,dist));
 
       /* 朱砂闪 */
-      col += uFlash * vec3(0.5, 0.13, 0.09) * (0.4 + 0.6 * smoothstep(0.9, 0.1, dist));
+      col += uFlash * vec3(0.5, 0.13, 0.09) * (0.4 + 0.6 * (1.-smoothstep(.1,.9,dist)));
 
       /* 暗角 */
       vec2 q = vUv - 0.5;
-      float v = smoothstep(0.92, 0.25, length(q * vec2(1.0, 0.92)));
+      float v = 1.-smoothstep(.25,.92,length(q * vec2(1.,.92)));
       col *= mix(1.0 - uVignette, 1.0, v);
 
       /* 墨金调色：暗部偏青墨，亮部偏金 */
@@ -80,6 +80,7 @@ export interface Post {
   update: (t: number, sun: THREE.Vector2, sunVis: number) => void;
   setFlash: (v: number) => void;
   setSize: (w: number, h: number, pr: number) => void;
+  economy: (v: boolean) => void;
   dispose: () => void;
 }
 
@@ -96,7 +97,7 @@ export function createPost(
   });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.34, 0.55, 1.15);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.24, 0.48, 1.24);
   composer.addPass(bloom);
   const grade = new ShaderPass(GradeShader);
   grade.material.defines = { TAPS: quality === "high" ? 12 : 6 };
@@ -119,8 +120,12 @@ export function createPost(
       composer.setPixelRatio(pr);
       composer.setSize(w, h);
     },
+    economy(v) {
+      bloom.enabled = !v;
+      uniforms.uScatter.value = v ? 0 : 0.065;
+    },
     dispose() {
-      bloom.dispose();
+      for (const pass of composer.passes) pass.dispose();
       composer.dispose();
     },
   };

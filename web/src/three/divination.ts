@@ -1,7 +1,9 @@
 /* 占卜的三维演出：铜钱、六爻、三卦牌匾、判词卷轴与朱砂印 */
 import * as THREE from "three";
 import type { Reading } from "../core/types";
-import { coinFaceTexture, plaqueTexture, scrollTexture, sealTexture, titleTexture } from "./textures";
+import { createCoins, hourDial } from "./objects";
+import { coinFaces, flight } from "./ritual";
+import { plaqueTexture, scrollTexture, sealTexture, titleTexture } from "./textures";
 import {
   clamp,
   damp,
@@ -23,6 +25,7 @@ export type Pick = { kind: "line"; index: number } | { kind: "gua"; key: GuaKey 
 export interface Fx {
   ripple: (x: number, z: number, strength: number) => void;
   shake: (amount: number) => void;
+  cue: (event: "land" | "seal") => void;
   flash: (amount: number) => void;
 }
 
@@ -43,6 +46,8 @@ interface PlaqueState {
   mesh: THREE.Mesh;
   mat: THREE.MeshBasicMaterial;
   baseY: number;
+  angle: number;
+  rim: THREE.MeshBasicMaterial;
   hover: number;
 }
 
@@ -177,7 +182,23 @@ export class Divination {
   private readonly px = { value: 1 };
   private readonly sparks: Sparks;
   private readonly barRoot = new THREE.Group();
-  private readonly coins: THREE.Mesh[] = [];
+  private readonly coins = createCoins();
+  private readonly dial = hourDial();
+  private blend = 0;
+  private idle = true;
+  private inFlight = false;
+  private timeMode = false;
+  private selected: GuaKey | null = null;
+  private readonly accent = new THREE.PointLight("#ffd692", 0, 5);
+  reduced = false;
+  light = 0;
+  preview(timeMode: boolean) {
+    this.timeMode = timeMode;
+  }
+  select(key: GuaKey | null) {
+    this.selected = key;
+  }
+
   private readonly rings: Array<{ mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }> = [];
   private readonly dynamic = new THREE.Group();
   private bars: BarState[] = [];
@@ -197,27 +218,7 @@ export class Divination {
     this.group.add(this.barRoot);
     this.group.add(this.dynamic);
 
-    /* 三枚铜钱：正面「字」、背面「花」，落地朝上决定阴阳 */
-    const side = new THREE.MeshStandardMaterial({ color: "#8a6a2c", metalness: 1, roughness: 0.36 });
-    const zi = new THREE.MeshStandardMaterial({
-      map: coinFaceTexture("zi"),
-      metalness: 0.85,
-      roughness: 0.42,
-    });
-    const hua = new THREE.MeshStandardMaterial({
-      map: coinFaceTexture("hua"),
-      metalness: 0.85,
-      roughness: 0.42,
-    });
-    const coinGeo = new THREE.CylinderGeometry(0.44, 0.44, 0.075, 48);
-    for (let i = 0; i < 3; i++) {
-      const coin = new THREE.Mesh(coinGeo, [side, zi, hua]);
-      coin.visible = false;
-      coin.castShadow = true;
-      this.coins.push(coin);
-      this.group.add(coin);
-    }
-
+    this.group.add(...this.coins, this.dial, this.accent);
     /* 冲击波环 */
     for (let i = 0; i < 3; i++) {
       const mat = new THREE.MeshBasicMaterial({
@@ -252,6 +253,8 @@ export class Divination {
 
   setReading(reading: Reading, question: string): void {
     this.clear();
+    this.idle = false;
+    this.timeMode = reading.meta.method === "time";
     this.reading = reading;
     this.question = question;
     this.shown = 0;
@@ -264,6 +267,10 @@ export class Divination {
   clear(): void {
     this.tweens.clear();
     this.hover = null;
+    this.idle = true;
+    this.inFlight = false;
+    this.light = 0;
+    this.selected = null;
     this.reading = null;
     this.shown = 0;
     for (const b of this.bars) {
@@ -293,10 +300,10 @@ export class Divination {
       group.position.set(0, y, 0);
       group.visible = false;
       const mat = new THREE.MeshPhysicalMaterial({
-        color: "#9c8a5c",
-        roughness: 0.5,
+        color: moving ? "#ac3825" : "#aa854c",
+        roughness: 0.66,
         metalness: 0.2,
-        clearcoat: 0.3,
+        clearcoat: 0.08,
         clearcoatRoughness: 0.45,
         emissive: moving ? "#b8392a" : "#c9a227",
         emissiveIntensity: moving ? 0.32 : 0.08,
@@ -340,9 +347,9 @@ export class Divination {
 
   private buildPlaques(reading: Reading): void {
     const layout: Array<{ key: GuaKey; pos: [number, number, number]; rot: number }> = [
-      { key: "ben", pos: [-5.6, 5.9, -2.6], rot: 0.5 },
-      { key: "hu", pos: [0, 7.1, -2.8], rot: 0 },
-      { key: "bian", pos: [4.8, 5.9, -2.6], rot: -0.5 },
+      { key: "ben", pos: [-3.38, 6.9, -1.75], rot: 0.19 },
+      { key: "hu", pos: [0, 7.1, -2.05], rot: 0 },
+      { key: "bian", pos: [3.38, 6.9, -1.75], rot: -0.19 },
     ];
     for (const item of layout) {
       const card = reading.guas.find((g) => g.key === item.key);
@@ -353,12 +360,16 @@ export class Divination {
         opacity: 0,
         fog: false,
       });
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.62), mat);
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 2.825), mat);
       mesh.position.set(item.pos[0], item.pos[1], item.pos[2]);
       mesh.rotation.y = item.rot;
       mesh.visible = false;
       this.dynamic.add(mesh);
-      this.plaques.push({ key: item.key, mesh, mat, baseY: item.pos[1], hover: 0 });
+      const rim = new THREE.MeshBasicMaterial({ color: "#9a7446" });
+      const board = new THREE.Mesh(new THREE.BoxGeometry(2.31, 2.87, 0.115), rim);
+      board.position.z = -0.064;
+      mesh.add(board);
+      this.plaques.push({ angle: item.rot, rim, key: item.key, mesh, mat, baseY: item.pos[1], hover: 0 });
       this.pickables.push({ obj: mesh, pick: { kind: "gua", key: item.key } });
     }
   }
@@ -372,18 +383,18 @@ export class Divination {
       fog: false,
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.5), mat);
-    mesh.position.set(0, 5.2, 0.3);
+    mesh.position.set(0, 4.95, 0.3);
     mesh.visible = false;
     this.dynamic.add(mesh);
-    this.title = { mesh, mat, y: 5.2 };
+    this.title = { mesh, mat, y: 4.95 };
   }
 
   private buildScroll(reading: Reading): void {
     const W = 1.5;
     const H = 4.4;
     const group = new THREE.Group();
-    group.position.set(-4.9, 5.0, 1.0);
-    group.rotation.y = 0.62;
+    group.position.set(-3.27, 4.98, -0.32);
+    group.rotation.y = 0.24;
     const mat = new THREE.MeshBasicMaterial({
       map: scrollTexture(reading.verdict.word, reading.verdict.sub, this.question),
       transparent: true,
@@ -436,74 +447,57 @@ export class Divination {
     if (!reading || this.shown >= 6) return -1;
     const i = this.shown;
     if (reading.meta.method === "coin") await this.tossCoins(reading.cast.lines[i]);
-    /* 时间卦不掷钱：用真实时间等一拍，慢设备上也不会被动画帧率拖住 */ else
-      await new Promise<void>((r) => window.setTimeout(r, 280));
+    else {
+      this.pulseRing(0.78, GOLD, 0.64);
+      this.fx.ripple(0, 0, 0.34);
+      await this.tweens.wait(0.29);
+    }
+    if (this.reading !== reading) return -1;
+    this.inFlight = false;
     this.revealBar(i);
     this.shown++;
     return i;
   }
 
   private tossCoins(line: number): Promise<void> {
-    return new Promise((resolve) => {
-      const ziCount = clamp(line - 6, 0, 3);
-      const faces: Array<"zi" | "hua"> = [0, 1, 2].map((j) => (j < ziCount ? "zi" : "hua"));
-      /* 打乱顺序，避免总是同一枚朝上 */
-      for (let k = faces.length - 1; k > 0; k--) {
-        const j = Math.floor(this.coinRng() * (k + 1));
-        const t = faces[k];
-        faces[k] = faces[j];
-        faces[j] = t;
-      }
-      let landed = 0;
-      this.coins.forEach((coin, idx) => {
-        const start = new THREE.Vector3(-0.9 + idx * 0.9, 3.5, 5.4);
-        const land = new THREE.Vector3(-1.05 + idx * 1.05, 0.1, 1.9);
-        const finalRot = faces[idx] === "zi" ? 0 : Math.PI;
-        const spins = 4 + Math.floor(this.coinRng() * 3);
-        const delay = idx * 0.09;
-        coin.visible = true;
-        coin.scale.setScalar(1);
-        coin.position.copy(start);
-        this.tweens.add({
-          dur: 1.05,
-          delay,
-          ease: (k) => k,
-          update: (k) => {
-            const kk = easeOutCubic(k);
-            coin.position.x = lerp(start.x, land.x, kk);
-            coin.position.z = lerp(start.z, land.z, kk);
-            coin.position.y = lerp(start.y, land.y, kk) + 4 * 1.5 * kk * (1 - kk);
-            coin.rotation.x = finalRot + (1 - kk) * spins * TAU;
-            coin.rotation.z = (1 - kk) * 0.9 * Math.sin(k * 18);
-          },
-          done: () => {
-            this.fx.ripple(land.x, land.z, 0.45);
-            this.sparks.burst(land.x, 0.15, land.z, 12, GOLD, 1.8);
-            if (landed === 0) this.fx.shake(0.06);
-            landed++;
-            if (landed < 3) return;
-            /* 三钱落定：稍停，再让爻线生长，随后铜钱沉入水中 */
-            void this.tweens.wait(0.34).then(() => {
-              this.tweens.add({
-                dur: 0.5,
-                ease: (k) => k,
-                update: (k) => {
-                  coin.visible = true;
-                  for (const c of this.coins) {
-                    c.scale.setScalar(Math.max(0.001, 1 - easeInCubic(k)));
-                    c.position.y = 0.1 - k * 0.12;
-                  }
-                },
-                done: () => {
-                  for (const c of this.coins) c.visible = false;
-                  resolve();
-                },
-              });
-            });
-          },
-        });
+    this.inFlight = true;
+    const faces = coinFaces(line, this.coinRng);
+    let heard = false;
+    this.coins.forEach((coin, i) => {
+      const turns = 2 + Math.floor(this.coinRng() * 3);
+      let landed = false;
+      const animate = (k: number) => {
+        const pose = flight(this.reduced ? 1 : k, i, faces[i], turns);
+        coin.position.set(pose.x, pose.y, pose.z);
+        coin.rotation.set(pose.spin, 0, pose.tilt);
+        if (k >= 0.78 && !landed) {
+          landed = true;
+          if (!heard) {
+            heard = true;
+            this.fx.cue("land");
+            this.fx.shake(0.034);
+          }
+          this.fx.ripple(pose.x, pose.z, 0.38);
+          if (!this.reduced) this.sparks.burst(pose.x, 0.16, pose.z, 8, GOLD, 1.25);
+        }
+      };
+      coin.visible = true;
+      coin.scale.setScalar(1);
+      animate(0);
+      this.tweens.add({ dur: 1, delay: i * 0.057, ease: (k) => k, update: animate });
+      this.tweens.add({
+        dur: 0.17,
+        delay: 1.215,
+        update: (k) => {
+          coin.scale.setScalar(1 - 0.999 * k);
+          coin.position.y = 0.14 - 0.106 * k;
+        },
+        done: () => {
+          coin.visible = false;
+        },
       });
     });
+    return this.tweens.wait(1.39);
   }
 
   private revealBar(i: number): void {
@@ -512,11 +506,12 @@ export class Divination {
     bar.shown = true;
     bar.group.visible = true;
     this.tweens.add({
-      dur: 0.85,
+      dur: 0.54,
       ease: (k) => k,
       update: (k) => {
-        const s = easeOutExpo(k);
-        for (const m of bar.meshes) m.scale.x = Math.max(0.001, s);
+        bar.meshes.forEach((m, j) => {
+          m.scale.x = Math.max(0.001, easeOutExpo(k - j * 0.075));
+        });
         bar.drop = 0.4 * (1 - easeOutBack(k));
         bar.mat.emissiveIntensity = bar.base + (1 - k) * 1.3;
       },
@@ -533,7 +528,22 @@ export class Divination {
   /** 六爻成卦后：题字 → 三卦牌匾 → 卷轴展开 → 落印 */
   async reveal(): Promise<void> {
     if (!this.reading) return;
-    await this.tweens.wait(0.45);
+    this.bars.forEach((b, i) => {
+      this.tweens.add({
+        dur: 0.44,
+        delay: 0.055 * i,
+        update: (k) => {
+          b.mat.emissiveIntensity = b.base + Math.sin(k * Math.PI) * 1.24;
+        },
+      });
+    });
+    this.tweens.add({
+      dur: 1.65,
+      update: (k) => {
+        this.light = Math.sin(Math.PI * k);
+      },
+    });
+    await this.tweens.wait(0.41);
     if (this.title) {
       const t = this.title;
       t.mesh.visible = true;
@@ -555,6 +565,7 @@ export class Divination {
         ease: (k) => k,
         update: (k) => {
           p.mat.opacity = easeOutCubic(k);
+          p.mesh.rotation.y = p.angle + (this.reduced ? 0 : Math.PI * (1 - easeOutCubic(k)));
           p.mesh.scale.setScalar(lerp(0.8, 1, easeOutBack(k)));
         },
       });
@@ -603,8 +614,9 @@ export class Divination {
           seal.mesh.position.z = targetZ;
           seal.mesh.scale.setScalar(targetScale);
           seal.mat.opacity = 1;
-          this.fx.shake(0.45);
-          this.fx.flash(1);
+          this.fx.cue("seal");
+          this.fx.shake(0.105);
+          this.fx.flash(0.18);
           this.fx.ripple(0, 0, 0.8);
           this.pulseRing(1.25, CINNABAR, 1.3);
           const wp = new THREE.Vector3();
@@ -662,7 +674,29 @@ export class Divination {
   }
 
   update(t: number, dt: number): void {
-    this.tweens.update(dt);
+    this.tweens.update(dt * (this.reduced ? 4 : 1));
+    if (this.reduced) t = 0;
+    this.blend = damp(this.blend, this.timeMode && this.shown < 6 ? 1 : 0, 8, dt);
+    this.dial.visible = this.blend > 0.01;
+    this.dial.material.opacity = this.blend * 0.93;
+    if (this.timeMode && !this.reduced) this.dial.position.y = 0.084 + 0.025 * Math.sin(t * 1.4);
+    if (this.idle || (!this.inFlight && !this.timeMode && this.shown === 0)) {
+      this.coins.forEach((coin, i) => {
+        coin.visible = this.blend < 0.995;
+        coin.scale.setScalar(this.idle ? 1 - this.blend : 0.74);
+        coin.position.set(
+          (i - 1) * 1.95,
+          0.655 + 0.035 * Math.sin(t * 1.38 + i) + this.blend * 0.42 + Math.sin(this.blend * Math.PI) * 0.24,
+          this.idle ? (i === 1 ? 1.62 : 1) : 3.45,
+        );
+        coin.rotation.set(
+          0.71 + (i === 1 ? 0.22 : 0),
+          0.19 * (1 - i),
+          0.18 * (i - 1) + 0.04 * Math.sin(t * 0.91),
+        );
+      });
+    }
+    this.accent.intensity = damp(this.accent.intensity, this.selected ? 6 : 0, 8, dt);
     this.sparks.update(dt);
 
     for (let i = 0; i < this.bars.length; i++) {
@@ -671,6 +705,7 @@ export class Divination {
       const hovered = this.hover?.kind === "line" && this.hover.index === i;
       b.lift = damp(b.lift, hovered ? 0.16 : 0, 9, dt);
       b.group.position.y = b.y - b.drop + b.lift + Math.sin(t * 0.9 + i * 0.55) * 0.035;
+      b.mat.emissiveIntensity = damp(b.mat.emissiveIntensity, b.base, 9, dt);
       if (b.moving) {
         b.mat.emissiveIntensity = Math.max(
           b.mat.emissiveIntensity,
@@ -684,8 +719,16 @@ export class Divination {
       const hovered = this.hover?.kind === "gua" && this.hover.key === p.key;
       p.hover = damp(p.hover, hovered ? 1 : 0, 9, dt);
       p.mesh.position.y = p.baseY + Math.sin(t * 0.7 + p.baseY) * 0.06 + p.hover * 0.12;
-      const c = 1 + p.hover * 0.3;
+      const active = this.selected === p.key;
+      const c = damp(
+        p.mat.color.r,
+        (this.selected && !active ? 0.44 : active ? 1.38 : 1) + p.hover * 0.24,
+        8,
+        dt,
+      );
       p.mat.color.setRGB(c, c, c);
+      p.rim.color.set(active ? 0xffd99a : 0x997246).multiplyScalar(active ? 2 : 1);
+      if (active) this.accent.position.copy(p.mesh.position).addScalar(0.37);
     }
 
     if (this.title) {

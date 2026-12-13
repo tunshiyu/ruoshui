@@ -4,7 +4,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { Reading } from "../core/types";
 import { Divination, type Fx, type GuaKey, type Pick } from "./divination";
 import { createPost, type Post } from "./postfx";
-import { clamp, damp, rng } from "./util";
+import { composition, type StageLayout, TossGate } from "./ritual";
+import { clamp, damp, disposeTree, rng } from "./util";
 import { createWater, type WaterHandle } from "./water";
 import { createWorld, type Quality, type World } from "./world";
 
@@ -12,6 +13,8 @@ export type Phase = "idle" | "casting" | "revealing" | "result";
 
 export interface StageEvents {
   onPhase?: (phase: Phase) => void;
+  onCue?: (cue: "coin" | "land" | "seal") => void;
+  onBusy?: (busy: boolean) => void;
   onLine?: (index: number, total: number) => void;
   onHover?: (pick: Pick | null) => void;
   onSelect?: (key: GuaKey | null) => void;
@@ -33,7 +36,7 @@ interface Rig {
   targetT: THREE.Vector3;
 }
 
-const FOG_COLOR = new THREE.Color("#161a20");
+const FOG_COLOR = new THREE.Color("#172D35");
 const FOG_DENSITY = 0.0058;
 
 export class Stage3D {
@@ -55,7 +58,7 @@ export class Stage3D {
 
   private phase: Phase = "idle";
   private method: "coin" | "time" = "coin";
-  private busy = false;
+  private readonly gate = new TossGate();
   private time = 0;
   private last = 0;
   private raf = 0;
@@ -64,7 +67,23 @@ export class Stage3D {
   private flash = 0;
   private shakeAmt = 0;
   private sunVis = 1;
-  private baseRad = 14.5;
+  private layout: StageLayout = { width: 1, height: 1, panelWidth: 0, panelHeight: 0, stacked: false };
+  private view = composition(this.layout, "idle");
+  private offset = new THREE.Vector2();
+  private mouse = new THREE.Vector2();
+  private focus = 0;
+  private focused = false;
+  private movedView = false;
+  private economy = false;
+  private slow = 0;
+  private ambient = 0;
+  private readonly env: THREE.WebGLRenderTarget;
+  private readonly motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  private readonly changeMotion = () => {
+    this.reduced = this.motion.matches;
+    this.divination.reduced = this.reduced;
+  };
+
   private disposed = false;
   private selected: GuaKey | null = null;
   private lastRipple = 0;
@@ -97,8 +116,11 @@ export class Stage3D {
 
     /* 金属需要环境反射：用一个中性的程序化环境贴图 */
     const pmrem = new THREE.PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.3;
+    const room = new RoomEnvironment();
+    this.env = pmrem.fromScene(room, 0.04);
+    this.scene.environment = this.env.texture;
+    room.dispose();
+    this.scene.environmentIntensity = 0.43;
     pmrem.dispose();
 
     this.world = createWorld(this.quality, FOG_COLOR, FOG_DENSITY);
@@ -107,7 +129,7 @@ export class Stage3D {
     this.water = createWater({
       radius: 5.2,
       size: this.quality === "high" ? 1024 : 512,
-      multisample: this.quality === "high" ? 4 : 0,
+      multisample: 0,
       fogColor: FOG_COLOR,
       fogDensity: FOG_DENSITY,
     });
@@ -115,7 +137,10 @@ export class Stage3D {
     this.scene.add(this.water.mesh);
 
     const fx: Fx = {
-      ripple: (x, z, strength) => this.water.addRipple(x, z, strength, this.time),
+      cue: (event) => this.opts.events.onCue?.(event),
+      ripple: (x, z, strength) => {
+        if (!this.reduced) this.water.addRipple(x, z, strength, this.time);
+      },
       shake: (amount) => {
         this.shakeAmt = Math.max(this.shakeAmt, amount);
       },
@@ -129,19 +154,26 @@ export class Stage3D {
     this.post = createPost(renderer, this.scene, this.camera, this.quality);
 
     this.rig = {
-      az: -0.9,
-      pol: 0.62,
-      rad: 30,
+      az: -0.052,
+      pol: 1.38,
+      rad: 19.6,
       azT: 0,
       polT: 1.36,
-      radT: this.baseRad,
+      radT: 15.8,
       target: new THREE.Vector3(0, 3, 0),
       targetT: new THREE.Vector3(0, 3, 0),
     };
 
     this.bind();
-    this.resize(canvas.clientWidth || 1280, canvas.clientHeight || 720);
-    this.reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    this.changeMotion();
+    this.motion.addEventListener("change", this.changeMotion);
+    this.resize({
+      width: canvas.clientWidth || 1280,
+      height: canvas.clientHeight || 720,
+      panelWidth: 0,
+      panelHeight: 0,
+      stacked: false,
+    });
     document.addEventListener("visibilitychange", this.onVisibility);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
@@ -156,74 +188,87 @@ export class Stage3D {
   setReading(reading: Reading, question: string): void {
     this.method = reading.meta.method;
     this.divination.setReading(reading, question);
-    this.selected = null;
-    this.opts.events.onSelect?.(null);
-    this.rig.azT = 0;
-    this.rig.polT = 1.36;
-    this.rig.radT = this.baseRad;
-    this.rig.targetT.set(0, 3, 0);
     this.setPhase("casting");
   }
 
   /** 掷下一爻；六爻成后自动进入揭示与落印 */
   async toss(): Promise<void> {
-    if (this.phase !== "casting" || this.busy) return;
-    this.busy = true;
-    try {
-      const index = await this.divination.toss();
-      if (index >= 0) this.opts.events.onLine?.(index, 6);
-      if (this.divination.linesShown >= 6) {
-        this.setPhase("revealing");
-        await this.divination.reveal();
-        if (!this.disposed) this.setPhase("result");
+    if (this.phase !== "casting" || this.disposed) return;
+    await this.gate.run(async () => {
+      this.opts.events.onBusy?.(true);
+      if (this.method === "coin") this.opts.events.onCue?.("coin");
+      try {
+        const index = await this.divination.toss();
+        if (this.disposed) return;
+        if (index >= 0) this.opts.events.onLine?.(index, 6);
+        if (this.divination.linesShown >= 6) {
+          this.setPhase("revealing");
+          await this.divination.reveal();
+          if (!this.disposed) this.setPhase("result");
+        }
+      } finally {
+        if (!this.disposed) this.opts.events.onBusy?.(false);
       }
-    } finally {
-      this.busy = false;
-    }
+    });
   }
 
   reset(): void {
     this.divination.clear();
-    this.selected = null;
-    this.opts.events.onSelect?.(null);
-    this.rig.azT = 0;
-    this.rig.polT = 1.36;
-    this.rig.radT = this.baseRad;
-    this.rig.targetT.set(0, 3, 0);
     this.setPhase("idle");
   }
 
-  selectGua(key: GuaKey | null): void {
-    this.selected = key;
-    if (!key) {
-      this.rig.azT = 0;
-      this.rig.radT = this.baseRad;
-      this.rig.targetT.set(0, 2.3, 0);
-      this.opts.events.onSelect?.(null);
-      return;
-    }
-    const side = key === "ben" ? -1 : key === "bian" ? 1 : 0;
-    this.rig.azT = side * 0.42;
-    this.rig.polT = 1.3;
-    this.rig.radT = 10.5;
-    this.rig.targetT.set(side * 3.2, key === "hu" ? 5.6 : 3.4, -1);
-    this.opts.events.onSelect?.(key);
+  preview(time: boolean, focus: boolean) {
+    this.focused = focus;
+    if (this.phase === "idle") this.divination.preview(time);
   }
-
-  resize(width: number, height: number): void {
+  restore() {
+    this.mouse.set(0, 0);
+    this.setHover(null);
+    this.selectGua(null);
+  }
+  selectGua(key: GuaKey | null) {
+    this.selected = key;
+    this.movedView = false;
+    this.divination.select(key);
+    this.opts.events.onSelect?.(key);
+    const side = key === "ben" ? -1 : key === "bian" ? 1 : 0;
+    this.rig.azT = -side * 0.16;
+    this.rig.polT = key ? 1.48 : this.view.polar;
+    this.rig.radT = key ? 8 : this.view.radius;
+    this.rig.targetT.set(side * 3.38, key ? 6.64 : this.view.aim, key ? -1.85 : 0);
+  }
+  resize(layout: StageLayout) {
+    const { width, height } = layout;
     if (width <= 0 || height <= 0) return;
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-    const pr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : this.quality === "high" ? 2 : 1.5);
+    const first = this.layout.width === 1;
+    const changed = width !== this.layout.width || height !== this.layout.height;
+    this.layout = layout;
+    this.view = composition(layout, this.phase);
+    if (first || this.time === 0) {
+      this.offset.set(this.view.x, this.view.y);
+      this.camera.fov = this.view.fov;
+    }
+    if (changed) this.resolution();
+    if (!this.movedView && !this.selected) {
+      this.rig.polT = this.view.polar;
+      this.rig.radT = this.view.radius;
+      this.rig.targetT.y = this.view.aim;
+    }
+  }
+  private resolution() {
+    const { width, height } = this.layout;
+    const pr = Math.min(
+      window.devicePixelRatio || 1,
+      this.economy ? 1 : this.quality === "high" ? 1.75 : 1.5,
+    );
     this.renderer.setPixelRatio(pr);
     this.renderer.setSize(width, height, false);
     this.post.setSize(width, height, pr);
+    this.post.economy(this.economy);
+    const size = this.economy ? 320 : this.quality === "high" ? 1024 : 512;
+    this.water.mesh.getRenderTarget().setSize(size, size);
     this.world.setPixelRatio(pr);
     this.divination.setPixelRatio(pr);
-    this.camera.aspect = width / height;
-    this.camera.updateProjectionMatrix();
-    const aspect = width / height;
-    this.baseRad = aspect < 0.75 ? 21 : aspect < 1.15 ? 17 : 14.5;
-    if (this.phase === "idle" || this.phase === "casting") this.rig.radT = this.baseRad;
   }
 
   dispose(): void {
@@ -231,6 +276,10 @@ export class Stage3D {
     cancelAnimationFrame(this.raf);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.unbind();
+    this.motion.removeEventListener("change", this.changeMotion);
+    this.env.dispose();
+    disposeTree(this.world.group);
+    this.world.keyLight.shadow.dispose();
     this.divination.dispose();
     this.water.dispose();
     this.post.dispose();
@@ -242,6 +291,8 @@ export class Stage3D {
   private setPhase(phase: Phase): void {
     if (this.phase === phase) return;
     this.phase = phase;
+    this.view = composition(this.layout, phase);
+    this.restore();
     this.canvas.style.cursor = phase === "casting" ? "pointer" : "grab";
     this.opts.events.onPhase?.(phase);
   }
@@ -256,6 +307,7 @@ export class Stage3D {
       this.downAt = performance.now();
       this.moved = 0;
     } else if (this.pointers.size === 2) {
+      this.moved = Infinity;
       this.pinchDist = this.pinch();
     }
   };
@@ -271,18 +323,23 @@ export class Stage3D {
       if (this.pointers.size === 2) {
         const d = this.pinch();
         if (this.pinchDist > 0 && d > 0) {
+          this.movedView = true;
           this.rig.radT = clamp((this.rig.radT * this.pinchDist) / d, 7, 26);
         }
         this.pinchDist = d;
         return;
       }
       if (this.dragging && this.moved > 6) {
+        this.movedView = true;
         this.rig.azT -= dx * 0.0052;
         this.rig.polT = clamp(this.rig.polT - dy * 0.004, 0.5, 1.45);
         return;
       }
     }
+    if (e.pointerType !== "mouse") return;
+    if (this.pointers.size) return;
     this.hoverAt(e.clientX, e.clientY);
+    this.mouse.copy(this.pointer);
     this.rippleAt(e.clientX, e.clientY, 0.14);
   };
 
@@ -292,11 +349,12 @@ export class Stage3D {
     const wasClick =
       this.pointers.size === 0 && this.moved <= 6 && performance.now() - this.downAt < 500 && this.dragging;
     this.dragging = this.pointers.size > 0;
-    if (wasClick) this.click(e.clientX, e.clientY);
+    if (wasClick && e.type !== "pointercancel") this.click(e.clientX, e.clientY);
   };
 
   private readonly onWheel = (e: WheelEvent): void => {
     e.preventDefault();
+    this.movedView = true;
     this.rig.radT = clamp(this.rig.radT * Math.exp(e.deltaY * 0.0011), 7, 26);
   };
 
@@ -304,8 +362,14 @@ export class Stage3D {
     e.preventDefault();
   };
 
+  private readonly leave = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    this.mouse.set(0, 0);
+    this.setHover(null);
+  };
   private bind(): void {
     const c = this.canvas;
+    c.addEventListener("pointerleave", this.leave);
     c.addEventListener("pointerdown", this.onPointerDown);
     c.addEventListener("pointermove", this.onPointerMove);
     c.addEventListener("pointerup", this.onPointerUp);
@@ -316,6 +380,7 @@ export class Stage3D {
 
   private unbind(): void {
     const c = this.canvas;
+    c.removeEventListener("pointerleave", this.leave);
     c.removeEventListener("pointerdown", this.onPointerDown);
     c.removeEventListener("pointermove", this.onPointerMove);
     c.removeEventListener("pointerup", this.onPointerUp);
@@ -341,7 +406,10 @@ export class Stage3D {
 
   private hoverAt(clientX: number, clientY: number): void {
     this.setPointer(clientX, clientY);
-    const pick = this.divination.pick(this.raycaster);
+    const pick = this.phase === "result" ? this.divination.pick(this.raycaster) : null;
+    this.setHover(pick);
+  }
+  private setHover(pick: Pick | null) {
     this.divination.setHover(pick);
     this.canvas.style.cursor = pick ? "pointer" : this.phase === "casting" ? "pointer" : "grab";
     this.opts.events.onHover?.(pick);
@@ -355,13 +423,18 @@ export class Stage3D {
     if (!hit) return;
     if (Math.hypot(hit.x, hit.z) > 5.15) return;
     this.lastRipple = now;
-    this.water.addRipple(hit.x, hit.z, strength, this.time);
+    if (!this.reduced) this.water.addRipple(hit.x, hit.z, strength, this.time);
   }
 
   private click(clientX: number, clientY: number): void {
     this.setPointer(clientX, clientY);
     const pick = this.divination.pick(this.raycaster);
-    if (pick?.kind === "gua") {
+    if (this.phase === "revealing") return;
+    if (pick?.kind === "line" && this.phase === "result") {
+      this.setHover(pick);
+      return;
+    }
+    if (pick?.kind === "gua" && this.phase === "result") {
       this.selectGua(this.selected === pick.key ? null : pick.key);
       return;
     }
@@ -370,6 +443,8 @@ export class Stage3D {
       void this.toss();
       return;
     }
+    this.setHover(null);
+    if (this.selected) this.selectGua(null);
     this.rippleAt(clientX, clientY, 0.45);
   }
 
@@ -394,16 +469,29 @@ export class Stage3D {
       return;
     }
     this.raf = requestAnimationFrame(this.frame);
-    /* 降低动态偏好：约 5fps，且停掉空闲漂移与自发涟漪 */
-    if (this.reduced && now - this.lastFrame < 190) return;
+    if (this.reduced && !this.gate.busy && now - this.lastFrame < 60) return;
     this.lastFrame = now;
     const dt = Math.min(0.2, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     this.time += dt;
     const t = this.time;
+    if (!this.economy && !this.reduced && t > 2.5) {
+      this.slow = Math.max(0, this.slow + (dt > (this.quality === "low" ? 0.036 : 0.022) ? dt : -dt * 1.4));
+      if (this.slow > 1.25) {
+        this.economy = true;
+        this.resolution();
+      }
+    }
+    this.focus = damp(this.focus, this.focused ? 1 : 0, 6, dt);
+    const speed = this.reduced ? 1000 : 5.6;
+    this.offset.x = damp(this.offset.x, this.view.x, speed, dt);
+    this.offset.y = damp(this.offset.y, this.view.y, speed, dt);
+    this.camera.fov = damp(this.camera.fov, this.view.fov, speed, dt);
+    const { width, height } = this.layout;
+    this.camera.setViewOffset(width, height, -this.offset.x, -this.offset.y, width, height);
 
     /* 空闲时水面自己呼吸 */
-    if (!this.reduced) this.idleRipple -= dt;
+    if (!this.reduced && !this.focused) this.idleRipple -= dt;
     if (!this.reduced && this.idleRipple <= 0) {
       this.idleRipple = 3.0 + this.rand() * 3.2;
       const a = this.rand() * Math.PI * 2;
@@ -413,13 +501,19 @@ export class Stage3D {
 
     /* 相机 */
     const rig = this.rig;
-    if (!this.dragging && !this.reduced && this.phase !== "casting") rig.azT += dt * 0.035;
-    rig.az = damp(rig.az, rig.azT, 3.2, dt);
-    rig.pol = damp(rig.pol, rig.polT, 3.2, dt);
-    rig.rad = damp(rig.rad, rig.radT, 2.4, dt);
-    rig.target.x = damp(rig.target.x, rig.targetT.x, 2.6, dt);
-    rig.target.y = damp(rig.target.y, rig.targetT.y, 2.6, dt);
-    rig.target.z = damp(rig.target.z, rig.targetT.z, 2.6, dt);
+    const sway =
+      !this.reduced && !this.movedView && this.phase === "idle" && !this.dragging ? 1 - this.focus : 0;
+    rig.az = damp(
+      rig.az,
+      rig.azT + sway * (Math.sin(t * 0.27) * 0.015 + this.mouse.x * 0.028),
+      this.reduced ? 1000 : 3.6,
+      dt,
+    );
+    rig.pol = damp(rig.pol, rig.polT - sway * this.mouse.y * 0.009, speed, dt);
+    rig.rad = damp(rig.rad, rig.radT, this.reduced ? 1000 : this.phase === "idle" ? 2.1 : 4.2, dt);
+    rig.target.x = damp(rig.target.x, rig.targetT.x, speed, dt);
+    rig.target.y = damp(rig.target.y, rig.targetT.y, speed, dt);
+    rig.target.z = damp(rig.target.z, rig.targetT.z, speed, dt);
 
     const sp = Math.sin(rig.pol);
     this.camera.position.set(
@@ -427,7 +521,7 @@ export class Stage3D {
       rig.target.y + rig.rad * Math.cos(rig.pol),
       rig.target.z + rig.rad * sp * Math.cos(rig.az),
     );
-    if (this.shakeAmt > 0.001) {
+    if (!this.reduced && this.shakeAmt > 0.001) {
       const s = this.shakeAmt * 0.5;
       this.camera.position.x += (this.rand() - 0.5) * s;
       this.camera.position.y += (this.rand() - 0.5) * s;
@@ -437,8 +531,10 @@ export class Stage3D {
     this.camera.lookAt(rig.target);
 
     /* 世界与占卜 */
-    this.world.update(t, dt);
-    this.water.update(t);
+    const ambientStep = this.reduced ? 0 : dt * (1 - this.focus * 0.68);
+    this.ambient += ambientStep;
+    this.world.update(this.ambient, ambientStep, this.focus, this.divination.light, this.economy);
+    this.water.update(this.reduced ? 0 : t, this.focus);
     this.divination.update(t, dt);
 
     /* 月轮屏幕坐标 → 散射 */
@@ -446,10 +542,10 @@ export class Stage3D {
     this.sun.set(this.tmp.x * 0.5 + 0.5, this.tmp.y * 0.5 + 0.5);
     const vis = this.tmp.z < 1 && Math.abs(this.tmp.x) < 1.5 && Math.abs(this.tmp.y) < 1.5 ? 1 : 0;
     this.sunVis = damp(this.sunVis, vis, 4, dt);
-    this.flash = damp(this.flash, 0, 2.6, dt);
-    this.post.setFlash(this.flash * 0.55);
-    this.water.setGlow(this.flash * 0.6);
-    this.post.update(t, this.sun, this.sunVis);
+    this.flash = damp(this.flash, 0, speed, dt);
+    this.post.setFlash(this.reduced ? 0 : this.flash * 0.3);
+    this.water.setGlow(this.reduced ? 0 : this.flash * 0.44 + this.divination.light * 0.48);
+    this.post.update(this.ambient, this.sun, this.sunVis);
 
     this.post.composer.render(dt);
   };

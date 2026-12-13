@@ -148,16 +148,18 @@ export class Tweens {
 
 /** 递归释放几何体 / 材质 / 贴图 */
 export function disposeTree(root: THREE.Object3D): void {
+  const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
-    if (mesh.geometry) mesh.geometry.dispose();
+    if (mesh.geometry) resources.add(mesh.geometry);
     const mat = (mesh as { material?: THREE.Material | THREE.Material[] }).material;
     const mats = Array.isArray(mat) ? mat : mat ? [mat] : [];
     for (const m of mats) {
       for (const v of Object.values(m as unknown as Record<string, unknown>)) {
-        if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose();
+        if (v && (v as THREE.Texture).isTexture) resources.add(v as THREE.Texture);
       }
-      m.dispose();
+      resources.add(m);
     }
   });
+  for (const resource of resources) resource.dispose();
 }
