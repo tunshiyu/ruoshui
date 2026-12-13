@@ -36,10 +36,10 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
   const [hour, setHour] = useState(b ? (b.hourKnown ? String(b.hour) : "unknown") : "unknown");
   const [minute, setMinute] = useState(String(b?.minute ?? 0));
   const [gender, setGender] = useState(initial?.gender || "不愿透露");
-  const [mbti, setMbti] = useState<MbtiCode>(initial?.mbti || "ENTP");
+  const [mbti, setMbti] = useState<MbtiCode | "">(initial?.mbti ?? "");
   const [city, setCity] = useState(initial?.city || "");
 
-  const note = MBTI_PROFILES[mbti];
+  const note = mbti ? MBTI_PROFILES[mbti] : null;
 
   function submit() {
     if (!date) {
@@ -54,6 +54,14 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
     const hourKnown = hour !== "unknown";
     const hh = hourKnown ? Number(hour) : 12;
     const mm = hourKnown ? Number(minute || 0) : 0;
+    if (!Number.isInteger(mm) || mm < 0 || mm > 59) {
+      toast("出生分钟请填写 0 到 59 的整数");
+      return;
+    }
+    if (!mbti) {
+      toast("请选择你的人格类型");
+      return;
+    }
     const cityName = city.trim();
     if (!cityName) {
       toast("请填写当前所在城市");
@@ -75,7 +83,7 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
     <section className={`screen${active ? " active" : ""}`} id="screen-profile">
       <div className="screen-title">
         <h2>立命盘</h2>
-        <p>生辰与处境构成推理的底色，仅保存在你的浏览器本地</p>
+        <p>{initial ? "修改后，新卦将按更新的命盘推演。" : "起卦前请填写个人信息，命盘保存在本机。"}</p>
       </div>
       <div className="paper-card">
         <div className="form-grid">
@@ -101,7 +109,7 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
               ))}
             </select>
           </div>
-          <div className="field">
+          <div className="field field-short">
             <label htmlFor="birth-minute">分钟</label>
             <input
               type="number"
@@ -109,11 +117,13 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
               min="0"
               max="59"
               step="1"
-              value={minute}
+              placeholder={hour === "unknown" ? "时辰未知" : "0 至 59"}
+              disabled={hour === "unknown"}
+              value={hour === "unknown" ? "" : minute}
               onChange={(e) => setMinute(e.target.value)}
             />
           </div>
-          <div className="field">
+          <div className="field field-short">
             <label htmlFor="gender">性别</label>
             <select id="gender" value={gender} onChange={(e) => setGender(e.target.value)}>
               <option value="男">男</option>
@@ -124,6 +134,9 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
           <div className="field">
             <label htmlFor="mbti-select">人格类型</label>
             <select id="mbti-select" value={mbti} onChange={(e) => setMbti(e.target.value as MbtiCode)}>
+              <option value="" disabled>
+                请选择人格类型
+              </option>
               {MBTI_ORDER.map((c) => (
                 <option value={c} key={c}>
                   {c} · {MBTI_PROFILES[c].title}
@@ -131,7 +144,13 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
               ))}
             </select>
             <div className="field-note" id="mbti-note">
-              <b>{note.title}</b> —— {note.slogan}
+              {note ? (
+                <>
+                  <b>{note.title}</b> —— {note.slogan}
+                </>
+              ) : (
+                "用于结合你的性格解读卦象"
+              )}
             </div>
           </div>
           <div className="field">
@@ -158,7 +177,7 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
             {confirmLabel || "确认档案 · 进入设问"}
           </button>
         </div>
-        <div id="profile-brief">{brief}</div>
+        {brief && <div id="profile-brief">{brief}</div>}
       </div>
     </section>
   );

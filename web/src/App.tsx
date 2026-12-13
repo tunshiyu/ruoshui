@@ -1,8 +1,7 @@
 /* 四步流程编排：档案 → 设问 → 起课 → 断曰，以及档案/设置/卦签三个弹层 */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Masthead, SiteFoot, SiteHead, Steps, Toast } from "./components/Chrome";
 import { HistoryDrawer } from "./components/HistoryDrawer";
-import { ProfileModal } from "./components/ProfileModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { SharedScreen } from "./components/SharedScreen";
 import { ShareModal } from "./components/ShareModal";
@@ -15,7 +14,7 @@ import { RitualScreen } from "./components/screens/RitualScreen";
 import { buildChart } from "./core/bazi";
 import { MBTI_PROFILES } from "./core/data/mbti";
 import { fnv1a, localFuse } from "./core/engine";
-import type { BirthInput, Category, Method, Reading } from "./core/types";
+import type { Category, Method, Reading } from "./core/types";
 import type { AiConfig, AiQuota } from "./lib/ai";
 import {
   aiInterpret,
@@ -69,21 +68,10 @@ function briefOf(p: UiProfile): string {
   return `${c.starSign}座 · 生肖${c.zodiac} · 日主「${c.dayMaster}」${c.strengthLabel} · ${p.mbti}${m.title} · ${c.city.name}${c.hourBranchName}`;
 }
 
-/** 试玩用档案：地址带 #3d,demo 且本地没有档案时自动套用 */
-function demoProfile(): UiProfile {
-  const birth: BirthInput = { y: 1996, m: 5, d: 20, hour: 10, minute: 0, hourKnown: true, city: "上海" };
-  const chart = buildChart(birth);
-  const key = fnv1a(`${birth.y}-05-20|10|不愿透露|上海|ENTP`).toString(36);
-  return { birth, gender: "不愿透露", city: "上海", mbti: "ENTP", chart, key };
-}
-
 export default function App() {
   const [screen, setScreen] = useState<Screen>("profile");
   const [profile, setProfile] = useState<UiProfile | null>(initialProfile);
-  const [brief, setBrief] = useState(() => {
-    const p = initialProfile();
-    return p ? briefOf(p) : "";
-  });
+  const brief = profile ? briefOf(profile) : "";
 
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<Category>("决策");
@@ -109,12 +97,6 @@ export default function App() {
   const [shared, setShared] = useState<SharePayload | null>(() =>
     typeof window === "undefined" ? null : parseShareHash(window.location.hash),
   );
-  const [profileOpen, setProfileOpen] = useState(false);
-
-  /* 没有本地档案时先用试玩档案入局，档案在三维台里随时可立 */
-  const effectiveProfile = useMemo(() => profile ?? demoProfile(), [profile]);
-  const isDemo = !profile;
-
   const [toastMsg, setToastMsg] = useState("");
   const toastTimer = useRef<number | null>(null);
 
@@ -202,10 +184,17 @@ export default function App() {
   );
 
   /* ---------------- 流程 ---------------- */
-  function onConfirmProfile(p: UiProfile) {
+  function onSaveProfile(p: UiProfile) {
     setProfile(p);
-    setBrief(briefOf(p));
-    saveStoredProfile({ birth: p.birth, gender: p.gender, city: p.city, mbti: p.mbti });
+    try {
+      saveStoredProfile({ birth: p.birth, gender: p.gender, city: p.city, mbti: p.mbti });
+    } catch {
+      toast("浏览器无法保存，命盘仅在本次打开期间有效");
+    }
+  }
+
+  function onConfirmProfile(p: UiProfile) {
+    onSaveProfile(p);
     setScreen("ask");
   }
 
@@ -254,11 +243,11 @@ export default function App() {
   }
 
   async function onCopy() {
-    if (!result) return;
+    if (!result || !profile) return;
     const text = buildReportText({
       data: result.data,
       question,
-      mbti: profile?.mbti ?? "ENTP",
+      mbti: profile.mbti,
       engine: result.engine,
       aiText: result.aiText,
       fallbackReason: result.fallbackReason,
@@ -321,14 +310,6 @@ export default function App() {
     setScreen(profile ? "ask" : "profile");
   }
 
-  function onSaveProfile(p: UiProfile) {
-    setProfile(p);
-    setBrief(briefOf(p));
-    saveStoredProfile({ birth: p.birth, gender: p.gender, city: p.city, mbti: p.mbti });
-    setProfileOpen(false);
-    toast("命盘已立，按你的生辰推演");
-  }
-
   if (shared) {
     return (
       <SharedScreen
@@ -346,14 +327,13 @@ export default function App() {
     return (
       <>
         <Stage3DView
-          blocked={settingsOpen || profileOpen || historyOpen || !!share3d}
-          profile={effectiveProfile}
-          isDemo={isDemo}
+          blocked={settingsOpen || historyOpen || !!share3d}
+          profile={profile}
           cfg={cfg}
           quota={quota}
           onQuota={mergeQuota}
           onOpenSettings={() => setSettingsOpen(true)}
-          onOpenProfile={() => setProfileOpen(true)}
+          onSaveProfile={onSaveProfile}
           onOpenHistory={() => setHistoryOpen(true)}
           onFallback={enter2D}
           onShare={(data, q) => setShare3d({ data, question: q })}
@@ -369,13 +349,6 @@ export default function App() {
           toast={toast}
         />
         <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} toast={toast} />
-        <ProfileModal
-          open={profileOpen}
-          brief={brief}
-          onClose={() => setProfileOpen(false)}
-          onConfirm={onSaveProfile}
-          toast={toast}
-        />
         <ShareModal
           open={!!share3d}
           data={share3d?.data ?? null}
@@ -423,7 +396,7 @@ export default function App() {
       <main>
         <ProfileScreen
           active={screen === "profile"}
-          initial={loadStoredProfile()}
+          initial={profile}
           brief={brief}
           onConfirm={onConfirmProfile}
           toast={toast}

@@ -1,5 +1,5 @@
 /* 三维象数台：Three.js 舞台 + 国风 HUD。算法与文案全部复用现有引擎。 */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BRANCHES, hourBranchFromSolar } from "../core/bazi";
 import { detectCategory, fnv1a, localFuse } from "../core/engine";
 import type { Category, Method, Reading } from "../core/types";
@@ -21,20 +21,19 @@ import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination"
 import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
 import { type Phase, Stage3D } from "../three/stage";
 import { MusicPlayer } from "./MusicPlayer";
+import { ProfileModal } from "./ProfileModal";
 import { SoundToggle } from "./SoundToggle";
 import { StageIcon } from "./StageIcon";
 import type { UiProfile } from "./screens/ProfileScreen";
 
 interface Props {
   blocked: boolean;
-  profile: UiProfile;
-  /** 没有本地档案时套用试玩档案 */
-  isDemo: boolean;
+  profile: UiProfile | null;
   cfg: AiConfig;
   quota: AiQuota;
   onQuota: (patch: Partial<AiQuota>) => void;
   onOpenSettings: () => void;
-  onOpenProfile: () => void;
+  onSaveProfile: (profile: UiProfile) => void;
   onOpenHistory: () => void;
   /** WebGL 不可用时改走二维推理台 */
   onFallback: () => void;
@@ -59,14 +58,13 @@ function lastDaily() {
 }
 
 export function Stage3DView({
-  blocked,
+  blocked: overlayOpen,
   profile,
-  isDemo,
   cfg,
   quota,
   onQuota,
   onOpenSettings,
-  onOpenProfile,
+  onSaveProfile,
   onOpenHistory,
   onFallback,
   onShare,
@@ -76,6 +74,8 @@ export function Stage3DView({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<Stage3D | null>(null);
 
+  const [profileDialog, setProfileDialog] = useState<"edit" | "cast" | "daily" | null>(null);
+  const blocked = overlayOpen || profileDialog !== null;
   const [question, setQuestion] = useState("");
   const [category, setCategory] = useState<Category>("决策");
   const [method, setMethod] = useState<Method>("coin");
@@ -140,6 +140,7 @@ export function Stage3DView({
   const coarse = useMemo(() => window.matchMedia?.("(pointer: coarse)").matches ?? false, []);
 
   const brief = useMemo(() => {
+    if (!profile) return "起卦前请先填写个人信息，建立命盘";
     const c = profile.chart;
     return `${c.starSign}座 · 生肖${c.zodiac} · 日主「${c.dayMaster}」${c.strengthLabel} · ${profile.mbti} · ${c.city.name}${c.hourBranchName}`;
   }, [profile]);
@@ -322,28 +323,34 @@ export function Stage3DView({
     return () => window.removeEventListener("keydown", onKey);
   }, [phase, timeMethod, blocked]);
 
-  const cast = useCallback(
-    (q: string, cat: Category, m: Method) => {
-      const stage = stageRef.current;
-      if (!stage || stage.currentPhase === "casting" || stage.currentPhase === "revealing") return;
-      const hkey = fnv1a(`${profile.key}|${q}|${cat}`).toString(36);
-      const attempt = nextAttempt(hkey);
-      const data = localFuse(profile, q, cat, m, attempt, new Date());
-      const item = archiveOf({ data, engine: "local", aiText: "", fallbackReason: "" }, q, profile.mbti);
-      pending.current = item;
-      setQuestion(q);
-      setHistId(item.id);
-      setReading(data);
-      setLineIndex(-1);
-      setAi({ state: "idle", text: "", reason: "" });
-      activeReading.current = data;
-      stage.setReading(data, q);
-    },
-    [profile],
-  );
+  // 所有入口都必须携带本人已确认的命盘，确认前不消耗次数、不生成卦象。
+  function cast(person: UiProfile | null, q: string, cat: Category, m: Method) {
+    const stage = stageRef.current;
+    if (!stage || stage.currentPhase === "casting" || stage.currentPhase === "revealing") return;
+    if (!person) {
+      setProfileDialog(q === DAILY_QUESTION ? "daily" : "cast");
+      return;
+    }
+    const hkey = fnv1a(`${person.key}|${q}|${cat}`).toString(36);
+    const attempt = nextAttempt(hkey);
+    const data = localFuse(person, q, cat, m, attempt, new Date());
+    const item = archiveOf({ data, engine: "local", aiText: "", fallbackReason: "" }, q, person.mbti);
+    pending.current = item;
+    setQuestion(q);
+    setHistId(item.id);
+    setReading(data);
+    setLineIndex(-1);
+    setAi({ state: "idle", text: "", reason: "" });
+    activeReading.current = data;
+    stage.setReading(data, q);
+  }
 
   function onCast() {
     const q = question.trim();
+    if (!profile && q.length < 4) {
+      setProfileDialog("edit");
+      return;
+    }
     if (q.length < 4) {
       toast("问题太短了，具体一点，命运才好作答");
       return;
@@ -352,11 +359,11 @@ export function Stage3DView({
       toast("问题请控制在 60 字以内");
       return;
     }
-    if (q === DAILY_QUESTION) return onDaily();
-    cast(q, category, method);
+    if (q === DAILY_QUESTION) return onDaily(profile);
+    cast(profile, q, category, method);
   }
 
-  function onDaily() {
+  function onDaily(person: UiProfile | null) {
     if (!ready) return;
     const date = dayKey();
     setToday(date);
@@ -365,12 +372,20 @@ export function Stage3DView({
       toast("今日已起过卦，明日再来");
       return;
     }
-    cast(DAILY_QUESTION, "决策", "coin");
+    cast(person, DAILY_QUESTION, "决策", "coin");
+  }
+
+  function confirmProfile(person: UiProfile) {
+    onSaveProfile(person);
+    setProfileDialog(null);
+    // 直接使用表单返回的命盘，避免读取上一帧的空档案。
+    if (profileDialog === "daily") onDaily(person);
+    if (profileDialog === "cast") cast(person, question.trim(), category, method);
   }
 
   function onAgain() {
     if (!reading || question === DAILY_QUESTION) return;
-    cast(question.trim() || "此问", reading.meta.category, reading.meta.method);
+    cast(profile, question.trim(), reading.meta.category, reading.meta.method);
   }
 
   function onReask() {
@@ -384,7 +399,7 @@ export function Stage3DView({
   }
 
   async function onCopy() {
-    if (!reading) return;
+    if (!reading || !profile) return;
     const text = buildReportText({
       data: reading,
       question,
@@ -398,7 +413,7 @@ export function Stage3DView({
   }
 
   async function askAI() {
-    if (!reading) return;
+    if (!reading || !profile) return;
     const ready = aiReady(cfg, quota);
     if (!ready.ok) {
       const reason =
@@ -465,7 +480,7 @@ export function Stage3DView({
     );
   }
 
-  return (
+  const scene = (
     <div
       className="stage3d"
       ref={wrapRef}
@@ -526,9 +541,14 @@ export function Stage3DView({
             <div className="s3-prompt">
               <div className="s3-labels">
                 <label htmlFor="s3-question">心中所问</label>
-                <button className="s3-birth" type="button" onClick={onOpenProfile} title={brief}>
+                <button
+                  className="s3-birth"
+                  type="button"
+                  onClick={() => setProfileDialog("edit")}
+                  title={brief}
+                >
                   <StageIcon name="profile" />
-                  {isDemo ? "试玩档案 · 立命盘" : "我的命盘 · 修改"}
+                  {profile ? "我的命盘 · 修改" : "填写个人命盘"}
                   <span aria-hidden="true">›</span>
                 </button>
               </div>
@@ -574,10 +594,21 @@ export function Stage3DView({
               </button>
             </div>
             <button className="s3-primary s3-cta" type="button" disabled={!ready} onClick={onCast}>
-              {ready ? "入局起卦" : "水镜初启…"}
+              {!ready
+                ? "水镜初启…"
+                : profile
+                  ? "入局起卦"
+                  : question.trim().length >= 4
+                    ? "立命盘后起卦"
+                    : "先立命盘"}
               <StageIcon name="arrow" />
             </button>
-            <button className="s3-daily" type="button" onClick={onDaily} disabled={!ready || dailyDone}>
+            <button
+              className="s3-daily"
+              type="button"
+              onClick={() => onDaily(profile)}
+              disabled={!ready || dailyDone}
+            >
               <StageIcon name="daily" />
               {dailyDone ? "今日已起卦 · 明日再来" : "今日一卦"}
             </button>
@@ -754,5 +785,26 @@ export function Stage3DView({
         <div className="s3-hint">{coarse ? "轻触水面 · 双指缩放" : "拖动旋转　·　滚轮缩放　·　轻触水面"}</div>
       )}
     </div>
+  );
+
+  return (
+    <>
+      {scene}
+      {profileDialog && (
+        <ProfileModal
+          initial={profile}
+          confirmLabel={
+            profileDialog === "daily"
+              ? "确认命盘 · 今日一卦"
+              : profileDialog === "cast"
+                ? "确认命盘并起卦"
+                : "保存命盘"
+          }
+          onClose={() => setProfileDialog(null)}
+          onConfirm={confirmProfile}
+          toast={toast}
+        />
+      )}
+    </>
   );
 }

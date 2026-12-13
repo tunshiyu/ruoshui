@@ -2,9 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type ArchivedReading,
   deleteHistoryEntry,
+  loadStoredProfile,
   nextAttempt,
   readHistory,
+  type StoredProfile,
   saveHistoryEntry,
+  saveStoredProfile,
 } from "../src/lib/storage";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -46,5 +49,45 @@ describe("起卦次数与卦档", () => {
     });
     expect(nextAttempt("case")).toBe(7);
     expect(JSON.parse(saved).case).toBe(7);
+  });
+});
+
+describe("个人命盘与历史卦档相互独立", () => {
+  const person: StoredProfile = {
+    birth: { y: 1992, m: 2, d: 29, hour: 12, minute: 0, hourKnown: false, city: "杭州" },
+    city: "杭州",
+    gender: "不愿透露",
+    mbti: "INFJ",
+  };
+  it("只有卦档或起卦次数时不自动生成命盘", () => {
+    const saved = new Map([
+      ["xh_history", '[{"id":42,"mbti":"ENTP"}]'],
+      ["xh_attempts", '{"a":1}'],
+    ]);
+    vi.stubGlobal("localStorage", { getItem: (key: string) => saved.get(key) ?? null });
+    expect(loadStoredProfile()).toBeNull();
+    expect(readHistory()).toHaveLength(1);
+  });
+  it("拒绝残缺的档案，不能静默套用默认人格或生辰", () => {
+    for (const invalid of [
+      {},
+      { ...person, mbti: "" },
+      { ...person, mbti: "????" },
+      { ...person, city: "  " },
+      { ...person, birth: { ...person.birth, y: 1993 } },
+      { ...person, birth: { ...person.birth, minute: 61 } },
+    ]) {
+      vi.stubGlobal("localStorage", { getItem: () => JSON.stringify(invalid) });
+      expect(loadStoredProfile()).toBeNull();
+    }
+  });
+  it("本人确认时辰未知的既有命盘仍可恢复", () => {
+    const saved = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => saved.set(key, value),
+    });
+    saveStoredProfile(person);
+    expect(loadStoredProfile()).toEqual(person);
   });
 });

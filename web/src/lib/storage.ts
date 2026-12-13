@@ -1,4 +1,5 @@
 /* 本地存储：档案、起课次数、占卜档案（v2 完整存档） */
+import { MBTI_ORDER } from "../core/data/mbti";
 import type { BirthInput, MbtiCode, Reading, Stance, Triad } from "../core/types";
 import { fmtDate } from "./util";
 
@@ -17,7 +18,17 @@ export interface StoredProfile {
 
 export function loadStoredProfile(): StoredProfile | null {
   try {
-    return JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as StoredProfile | null;
+    const saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") as StoredProfile | null;
+    // 本地数据可能来自旧版本或上次未完成的填写。不能用残缺档案代起卦。
+    const b = saved?.birth;
+    if (!saved || !b || !MBTI_ORDER.includes(saved.mbti)) return null;
+    if (typeof saved.city !== "string" || !saved.city.trim() || typeof saved.gender !== "string") return null;
+    if (typeof b.city !== "string" || !b.city.trim() || typeof b.hourKnown !== "boolean") return null;
+    const { y, m, d, hour, minute } = b;
+    if (![y, m, d, hour, minute].every(Number.isInteger)) return null;
+    if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > new Date(y, m, 0).getDate()) return null;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return saved;
   } catch {
     return null;
   }

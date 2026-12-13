@@ -1,19 +1,17 @@
 /* 三维台里的立命盘弹层：复用档案表单，确认后回到三维台 */
-import { loadStoredProfile } from "../lib/storage";
 import { useEscape } from "../lib/useEscape";
 import { ProfileScreen, type UiProfile } from "./screens/ProfileScreen";
 
 interface Props {
-  open: boolean;
-  brief: string;
+  initial: UiProfile | null;
+  confirmLabel: string;
   onClose: () => void;
   onConfirm: (p: UiProfile) => void;
   toast: (msg: string) => void;
 }
 
-export function ProfileModal({ open, brief, onClose, onConfirm, toast }: Props) {
-  useEscape(open, onClose);
-  if (!open) return null;
+export function ProfileModal({ initial, confirmLabel, onClose, onConfirm, toast }: Props) {
+  useEscape(true, onClose);
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: 键盘出口是 Esc 与关闭按钮
     <div
@@ -29,9 +27,9 @@ export function ProfileModal({ open, brief, onClose, onConfirm, toast }: Props) 
         </button>
         <ProfileScreen
           active
-          initial={loadStoredProfile()}
-          brief={brief}
-          confirmLabel="确认命盘"
+          initial={initial}
+          brief=""
+          confirmLabel={confirmLabel}
           onConfirm={onConfirm}
           toast={toast}
         />

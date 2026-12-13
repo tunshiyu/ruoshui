@@ -912,3 +912,61 @@
     line-height: 1.5;
   }
 }
+
+/* 首次立命盘时让小屏也能同时看到必填项和确认按钮。 */
+.profile-panel .modal-close {
+  z-index: 1;
+}
+@media (max-width: 620px) {
+  #profile-modal {
+    padding: 10px;
+  }
+  #profile-modal .profile-panel {
+    width: 100%;
+    max-height: calc(100dvh - 28px);
+    padding: 14px;
+    overscroll-behavior: contain;
+  }
+  .profile-panel .modal-close {
+    top: 8px;
+    right: 8px;
+  }
+  .profile-panel .screen-title::before,
+  .profile-panel .screen-title::after {
+    display: none;
+  }
+  .profile-panel .screen-title h2 {
+    font-size: 23px;
+  }
+  .profile-panel .screen-title p {
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    margin: 8px 0 18px;
+  }
+  .profile-panel .paper-card {
+    padding: 16px 12px;
+  }
+  .profile-panel .paper-card::after {
+    inset: 5px;
+  }
+  .profile-panel .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .profile-panel .field:not(.field-short) {
+    grid-column: 1 / -1;
+  }
+  .profile-panel .field label:not(.method-opt) {
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+  }
+  .profile-panel .field :is(input, select) {
+    min-width: 0;
+    font-size: 16px;
+    height: 44px;
+  }
+  .profile-panel .form-foot button {
+    width: 100%;
+    letter-spacing: 0.13em;
+  }
+}
