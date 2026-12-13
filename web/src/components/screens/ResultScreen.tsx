@@ -1,12 +1,15 @@
 /* 肆 · 断曰：判词、三卦、卦象、推理链、章节、行动清单、AI 面板 */
+import { useEffect } from "react";
 import { MBTI_PROFILES } from "../../core/data/mbti";
 import type { Method, Reading } from "../../core/types";
 import type { AiConfig, AiQuota } from "../../lib/ai";
 import { aiModelLabel } from "../../lib/ai";
+import { sound } from "../../lib/audio";
 import type { ResultState } from "../../lib/result";
 import { engineTagText, quotaBadgeText } from "../../lib/result";
 import { fmtDate } from "../../lib/util";
-import { Acts, ChainList, GuaCards, HexFigure, Sections, VerdictBlock } from "../reading";
+import { RebuttalSeat } from "../RebuttalSeat";
+import { Acts, ChainList, GuaCards, HexFigure, ResultBrief, Sections, TriadBlock } from "../reading";
 import type { UiProfile } from "./ProfileScreen";
 
 interface Props {
@@ -124,6 +127,10 @@ export function ResultScreen(props: Props) {
   const d: Reading = r.data;
   const mb = MBTI_PROFILES[profile.mbti] || MBTI_PROFILES.ENTP;
 
+  useEffect(() => {
+    sound.play("bell");
+  }, []);
+
   return (
     <section className="screen active" id="screen-result">
       <div className="res-head">
@@ -141,10 +148,13 @@ export function ResultScreen(props: Props) {
         </div>
       </div>
 
+      <ResultBrief d={d} />
+
       <div className="verdict-box paper-card">
         <div id="res-verdict">
-          <VerdictBlock d={d} />
+          <TriadBlock d={d} />
         </div>
+        <RebuttalSeat d={d} />
       </div>
 
       <div id="res-guas">

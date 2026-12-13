@@ -29,9 +29,11 @@ export interface ShareData {
   tide: Triad;
   moment: Triad;
   self: Triad;
+  /** 深链：二维码与图上印的地址 */
+  url?: string;
 }
 
-export function buildShareData(d: Reading, question: string): ShareData {
+export function buildShareData(d: Reading, question: string, url?: string): ShareData {
   return {
     question,
     category: d.meta.category,
@@ -49,6 +51,7 @@ export function buildShareData(d: Reading, question: string): ShareData {
     tide: d.tide,
     moment: d.moment,
     self: d.self,
+    url,
   };
 }
 
@@ -202,7 +205,7 @@ type QrFactory = (
 function drawQR(x: CanvasRenderingContext2D, url: string, px: number, py: number, size: number): void {
   const factory = (window as unknown as { qrcode?: QrFactory }).qrcode;
   if (typeof factory !== "function") return;
-  const qr = factory(0, "M");
+  const qr = factory(0, "L");
   qr.addData(url, "Byte");
   qr.make();
   const n = qr.getModuleCount();
@@ -226,7 +229,7 @@ function drawQR(x: CanvasRenderingContext2D, url: string, px: number, py: number
 export function renderQrCanvas(url: string, cssSize: number): HTMLCanvasElement | null {
   const factory = (window as unknown as { qrcode?: QrFactory }).qrcode;
   if (typeof factory !== "function") return null;
-  const qr = factory(0, "M");
+  const qr = factory(0, "L");
   qr.addData(url, "Byte");
   qr.make();
   const n = qr.getModuleCount();
@@ -507,8 +510,13 @@ export function drawShareCard(sd: ShareData): HTMLCanvasElement {
   }
 
   /* ---- 页脚：二维码 + 站点 ---- */
+  const site = sd.url || SHARE_SITE;
+  const siteText = site
+    .replace(/^https?:\/\//, "")
+    .replace(/#.*$/, "")
+    .replace(/\/$/, "");
   const fy = H - M - FOOT;
-  drawQR(x, SHARE_SITE, M, fy, FOOT);
+  drawQR(x, site, M, fy, FOOT);
   const tx = M + FOOT + 30;
   x.textAlign = "left";
   setFont(x, 30, P.font);
@@ -516,9 +524,9 @@ export function drawShareCard(sd: ShareData): HTMLCanvasElement {
   x.fillText("上善若水 · 象数推理台", tx, fy + 84);
   setFont(x, 26, P.font);
   x.fillStyle = SHARE_MUTED;
-  x.fillText(SHARE_SITE.replace(/^https?:\/\//, "").replace(/\/$/, ""), tx, fy + 126);
+  x.fillText(siteText, tx, fy + 126);
   x.fillStyle = P.cinnabar;
-  x.fillText("扫码起一卦", tx, fy + 168);
+  x.fillText(sd.url ? "扫码回看此卦" : "扫码起一卦", tx, fy + 168);
   x.textAlign = "right";
   setFont(x, 22, P.font);
   x.fillStyle = SHARE_MUTED;

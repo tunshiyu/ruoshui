@@ -131,7 +131,7 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
             <input
               type="text"
               id="set-endpoint"
-              placeholder="https://glm-proxy-beta.vercel.app/api/glm"
+              placeholder="https://ruoshui-d4gj4nvp306784ecd.service.tcloudbase.com/api/glm"
               value={endpoint}
               onChange={(e) => setEndpoint(e.target.value)}
             />
@@ -159,8 +159,16 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
           </div>
           <div className="set-note">
             模型固定为 glm-5.3-flashX，接口地址与密钥都在代理函数里，页面不保存任何内置
-            Key。内置额度由服务端按 IP 计数（3 次），前端清理缓存也无法重置；填了自己的 Key 则不受额度限制。
+            Key。内置额度由服务端按 IP 计数（默认 3 次），服务实例重启后可能重置；填了自己的 Key
+            则不受额度限制。
           </div>
+        </div>
+        <div className="set-note">
+          隐私：启用 AI
+          时，问题原文与命盘摘要（八字、人格、城市）会经代理转发给模型服务商，仅用于本次断语，不落库；不启用则全部在本地计算。
+        </div>
+        <div className="set-note">
+          原创声明：推演算法、界面与文案均为原创设计 · 作者：盆鱼宴杭州分宴。民俗娱乐演绎，不构成决策依据。
         </div>
         <div className="modal-foot">
           <button className="btn-plain" type="button" onClick={onClose}>

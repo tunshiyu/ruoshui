@@ -1,5 +1,7 @@
 /* 页面骨架：侧栏题字、顶栏、步骤条、页脚 —— 纯静态，结构与原 HTML 一致 */
 import { Fragment } from "react";
+import { MusicPlayer } from "./MusicPlayer";
+import { SoundToggle } from "./SoundToggle";
 
 export function Masthead() {
   return (
@@ -8,7 +10,7 @@ export function Masthead() {
       <div className="mh-sub">象数推理台</div>
       <div className="mh-note">观象 · 推理 · 断曰</div>
       <div className="mh-note">水善利万物而不争</div>
-      <div className="mh-seal">若水</div>
+      <div className="mh-seal">{"若\n水"}</div>
     </aside>
   );
 }
@@ -17,10 +19,14 @@ export function SiteHead({
   engineLabel,
   onOpenEngine,
   onOpenHistory,
+  onOpen3D,
+  onHome,
 }: {
   engineLabel: string;
   onOpenEngine: () => void;
   onOpenHistory: () => void;
+  onOpen3D?: () => void;
+  onHome?: () => void;
 }) {
   return (
     <header className="site-head">
@@ -58,11 +64,27 @@ export function SiteHead({
         </div>
       </div>
       <div className="head-actions">
-        <button className="btn" type="button" onClick={onOpenEngine}>
-          {engineLabel}
+        {onHome && (
+          <button className="btn btn-home" type="button" title="返回入口" onClick={onHome}>
+            <span className="lbl-full">返回入口</span>
+            <span className="lbl-short">返回</span>
+          </button>
+        )}
+        <MusicPlayer className="mp mp-head" />
+        <SoundToggle />
+        {onOpen3D && (
+          <button className="btn btn-3d" type="button" title="三维象数台" onClick={onOpen3D}>
+            <span className="lbl-full">三维象数台</span>
+            <span className="lbl-short">三维</span>
+          </button>
+        )}
+        <button className="btn" type="button" title={engineLabel} onClick={onOpenEngine}>
+          <span className="lbl-full">{engineLabel}</span>
+          <span className="lbl-short">引擎</span>
         </button>
-        <button className="btn" type="button" onClick={onOpenHistory}>
-          占卜档案
+        <button className="btn" type="button" title="占卜档案" onClick={onOpenHistory}>
+          <span className="lbl-full">占卜档案</span>
+          <span className="lbl-short">档案</span>
         </button>
       </div>
     </header>
@@ -94,6 +116,8 @@ export function SiteFoot() {
       上善若水 · 象数推理台 —— 易经 × 十六型人格 融合演绎
       <br />
       所有命理与占卜内容均为民俗文化娱乐演绎，不构成任何现实决策依据 · 档案与记录仅存于本地浏览器
+      <br />
+      原创设计 · 作者：盆鱼宴杭州分宴
     </footer>
   );
 }

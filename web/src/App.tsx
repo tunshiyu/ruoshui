@@ -1,9 +1,12 @@
 /* 四步流程编排：档案 → 设问 → 起课 → 断曰，以及档案/设置/卦签三个弹层 */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Masthead, SiteFoot, SiteHead, Steps, Toast } from "./components/Chrome";
 import { HistoryDrawer } from "./components/HistoryDrawer";
+import { ProfileModal } from "./components/ProfileModal";
 import { SettingsModal } from "./components/SettingsModal";
+import { SharedScreen } from "./components/SharedScreen";
 import { ShareModal } from "./components/ShareModal";
+import { Stage3DView } from "./components/Stage3D";
 import { AskScreen } from "./components/screens/AskScreen";
 import type { UiProfile } from "./components/screens/ProfileScreen";
 import { ProfileScreen } from "./components/screens/ProfileScreen";
@@ -12,7 +15,7 @@ import { RitualScreen } from "./components/screens/RitualScreen";
 import { buildChart } from "./core/bazi";
 import { MBTI_PROFILES } from "./core/data/mbti";
 import { fnv1a, localFuse } from "./core/engine";
-import type { Category, Method } from "./core/types";
+import type { BirthInput, Category, Method, Reading } from "./core/types";
 import type { AiConfig, AiQuota } from "./lib/ai";
 import {
   aiInterpret,
@@ -24,9 +27,11 @@ import {
   refreshQuota,
   saveAiConfig,
 } from "./lib/ai";
+import { installPlayerAutostart, player } from "./lib/player";
 import { buildReportText } from "./lib/report";
 import type { ResultState } from "./lib/result";
 import { engineButtonLabel } from "./lib/result";
+import { parseShareHash, type SharePayload, shareLinkFor } from "./lib/shareLink";
 import type { ArchivedReading } from "./lib/storage";
 import {
   archiveOf,
@@ -37,6 +42,8 @@ import {
   saveStoredProfile,
 } from "./lib/storage";
 import { copyText } from "./lib/util";
+
+/* 三维舞台是主页：静态导入，让 three.js 与主包并行下载，不多一级瀑布 */
 
 type Screen = "profile" | "ask" | "ritual" | "result";
 
@@ -62,6 +69,14 @@ function briefOf(p: UiProfile): string {
   return `${c.starSign}座 · 生肖${c.zodiac} · 日主「${c.dayMaster}」${c.strengthLabel} · ${p.mbti}${m.title} · ${c.city.name}${c.hourBranchName}`;
 }
 
+/** 试玩用档案：地址带 #3d,demo 且本地没有档案时自动套用 */
+function demoProfile(): UiProfile {
+  const birth: BirthInput = { y: 1996, m: 5, d: 20, hour: 10, minute: 0, hourKnown: true, city: "上海" };
+  const chart = buildChart(birth);
+  const key = fnv1a(`${birth.y}-05-20|10|不愿透露|上海|ENTP`).toString(36);
+  return { birth, gender: "不愿透露", city: "上海", mbti: "ENTP", chart, key };
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>("profile");
   const [profile, setProfile] = useState<UiProfile | null>(initialProfile);
@@ -84,6 +99,21 @@ export default function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [share3d, setShare3d] = useState<{ data: Reading; question: string } | null>(null);
+  /* 三维台是唯一入口；#2d 仅作为 WebGL 不可用时的降级路由 */
+  const [stage3d, setStage3d] = useState(() => {
+    if (typeof window === "undefined") return true;
+    const h = window.location.hash;
+    return !h.startsWith("#2d") && !parseShareHash(h);
+  });
+  const [shared, setShared] = useState<SharePayload | null>(() =>
+    typeof window === "undefined" ? null : parseShareHash(window.location.hash),
+  );
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  /* 没有本地档案时先用试玩档案入局，档案在三维台里随时可立 */
+  const effectiveProfile = useMemo(() => profile ?? demoProfile(), [profile]);
+  const isDemo = !profile;
 
   const [toastMsg, setToastMsg] = useState("");
   const toastTimer = useRef<number | null>(null);
@@ -100,6 +130,16 @@ export default function App() {
   useEffect(() => {
     setCfg(loadAiConfig());
   }, []);
+  /* 背景音乐：首次用户手势后自动开播 */
+  useEffect(() => installPlayerAutostart(), []);
+  /* 二维流程同样按界面状态切池 */
+  useEffect(() => {
+    player.setScene(screen === "ritual" ? "casting" : screen === "result" ? "result" : "idle");
+  }, [screen]);
+  /* 打开卦签卡时临时切到「回访」池 */
+  useEffect(() => {
+    player.flashScene(shareOpen || share3d ? "share" : null);
+  }, [shareOpen, share3d]);
   useEffect(() => {
     let alive = true;
     void refreshQuota(cfg).then((patch) => {
@@ -267,6 +307,93 @@ export default function App() {
     void fireAI(next, tokenRef.current);
   }
 
+  /* 分享深链 / #2d 降级路由变化 */
+  useEffect(() => {
+    const onHash = () => {
+      const s = parseShareHash(window.location.hash);
+      setShared(s);
+      setStage3d(!s && !window.location.hash.startsWith("#2d"));
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  function enter3D() {
+    setStage3d(true);
+  }
+
+  function enter2D() {
+    setStage3d(false);
+    setScreen(profile ? "ask" : "profile");
+  }
+
+  function onSaveProfile(p: UiProfile) {
+    setProfile(p);
+    setBrief(briefOf(p));
+    saveStoredProfile({ birth: p.birth, gender: p.gender, city: p.city, mbti: p.mbti });
+    setProfileOpen(false);
+    toast("命盘已立，按你的生辰推演");
+  }
+
+  if (shared) {
+    return (
+      <SharedScreen
+        payload={shared}
+        onStart={() => {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          setShared(null);
+          setStage3d(true);
+        }}
+      />
+    );
+  }
+
+  if (stage3d) {
+    return (
+      <>
+        <Stage3DView
+          profile={effectiveProfile}
+          isDemo={isDemo}
+          cfg={cfg}
+          quota={quota}
+          onQuota={mergeQuota}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onOpenProfile={() => setProfileOpen(true)}
+          onOpenHistory={() => setHistoryOpen(true)}
+          onFallback={enter2D}
+          onShare={(data, q) => setShare3d({ data, question: q })}
+          toast={toast}
+        />
+        <SettingsModal
+          open={settingsOpen}
+          cfg={cfg}
+          quota={quota}
+          onClose={() => setSettingsOpen(false)}
+          onSave={onSaveSettings}
+          onQuota={mergeQuota}
+          toast={toast}
+        />
+        <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} toast={toast} />
+        <ProfileModal
+          open={profileOpen}
+          brief={brief}
+          onClose={() => setProfileOpen(false)}
+          onConfirm={onSaveProfile}
+          toast={toast}
+        />
+        <ShareModal
+          open={!!share3d}
+          data={share3d?.data ?? null}
+          question={share3d?.question ?? ""}
+          url={share3d ? shareLinkFor(share3d.data, share3d.question) : undefined}
+          onClose={() => setShare3d(null)}
+          toast={toast}
+        />
+        <Toast message={toastMsg} />
+      </>
+    );
+  }
+
   return (
     <div className="app">
       <svg className="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -288,11 +415,13 @@ export default function App() {
         </filter>
       </svg>
 
+      <h1 className="sr-only">上善若水 · 象数推理台</h1>
       <Masthead />
       <SiteHead
         engineLabel={engineButtonLabel(cfg, quota)}
         onOpenEngine={() => setSettingsOpen(true)}
         onOpenHistory={() => setHistoryOpen(true)}
+        onOpen3D={enter3D}
       />
       <Steps active={SCREEN_INDEX[screen]} />
 
@@ -356,6 +485,7 @@ export default function App() {
         open={shareOpen}
         data={result?.data ?? null}
         question={question}
+        url={result ? shareLinkFor(result.data, question) : undefined}
         onClose={() => setShareOpen(false)}
         toast={toast}
       />

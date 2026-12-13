@@ -9,13 +9,16 @@ interface Props {
   open: boolean;
   data: Reading | null;
   question: string;
+  /** 深链：二维码与复制链接都指向这一卦；缺省回首页 */
+  url?: string;
   onClose: () => void;
   toast: (msg: string) => void;
 }
 
-export function ShareModal({ open, data, question, onClose, toast }: Props) {
+export function ShareModal({ open, data, question, url, onClose, toast }: Props) {
   useEscape(open, onClose);
-  const [url, setUrl] = useState("");
+  const shareUrl = url || SHARE_SITE;
+  const [imgUrl, setImgUrl] = useState("");
   const [hint, setHint] = useState("");
   const [name, setName] = useState("");
   const blobRef = useRef<Blob | null>(null);
@@ -27,21 +30,21 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
   useEffect(() => {
     if (!open || !qrRef.current) return;
     qrRef.current.innerHTML = "";
-    const canvas = renderQrCanvas(SHARE_SITE, 132);
+    const canvas = renderQrCanvas(shareUrl, 156);
     if (canvas) qrRef.current.appendChild(canvas);
-  }, [open]);
+  }, [open, shareUrl]);
 
   async function copyLink() {
-    const ok = await copyText(SHARE_SITE);
-    toast(ok ? `链接已复制：${SHARE_SITE}` : "复制失败，请手动记录地址");
+    const ok = await copyText(shareUrl);
+    toast(ok ? "链接已复制，扫码可回看此卦" : "复制失败，请手动记录地址");
   }
 
   useEffect(() => {
     if (!open || !data) return;
     setHint("正在落笔成签……");
-    setUrl("");
+    setImgUrl("");
     const bump = window.setTimeout(() => {
-      const canvas = drawShareCard(buildShareData(data, question));
+      const canvas = drawShareCard(buildShareData(data, question, shareUrl));
       canvas.toBlob((blob) => {
         if (!blob) {
           setHint("卦签生成失败，请关闭后重试");
@@ -51,7 +54,7 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
         const next = URL.createObjectURL(blob);
         urlRef.current = next;
         blobRef.current = blob;
-        setUrl(next);
+        setImgUrl(next);
         setName(`上善若水·${data.ben.name}卦签.png`);
         setHint(
           typeof navigator.share === "function"
@@ -64,7 +67,7 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
     return () => {
       window.clearTimeout(bump);
     };
-  }, [open, data, question]);
+  }, [open, data, question, shareUrl]);
 
   /* 关闭时释放 blob，避免内存泄漏 */
   useEffect(() => {
@@ -74,7 +77,7 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
       urlRef.current = "";
     }
     blobRef.current = null;
-    setUrl("");
+    setImgUrl("");
   }, [open]);
 
   async function share() {
@@ -93,9 +96,9 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
   }
 
   function download() {
-    if (!url) return;
+    if (!imgUrl) return;
     const a = document.createElement("a");
-    a.href = url;
+    a.href = imgUrl;
     a.download = name || "上善若水卦签.png";
     document.body.appendChild(a);
     a.click();
@@ -116,7 +119,11 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
       <div className="modal-panel share-panel">
         <h3>卦签</h3>
         <div className="share-stage">
-          {url ? <img id="share-img" alt="卦签图" src={url} /> : <div id="share-img" aria-hidden="true" />}
+          {imgUrl ? (
+            <img id="share-img" alt="卦签图" src={imgUrl} />
+          ) : (
+            <div id="share-img" aria-hidden="true" />
+          )}
         </div>
         <p className="share-hint" id="share-hint">
           {hint}
@@ -124,8 +131,13 @@ export function ShareModal({ open, data, question, onClose, toast }: Props) {
         <div className="share-qr">
           <div className="share-qr-canvas" ref={qrRef} />
           <div className="share-qr-txt">
-            <b>手机扫码，直接打开本站</b>
-            <span>{SHARE_SITE.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span>
+            <b>{url ? "手机扫码，回看这一卦" : "手机扫码，直接打开本站"}</b>
+            <span>
+              {shareUrl
+                .replace(/^https?:\/\//, "")
+                .replace(/#.*$/, "")
+                .replace(/\/$/, "")}
+            </span>
             <button className="btn-plain" type="button" onClick={copyLink}>
               复制链接
             </button>

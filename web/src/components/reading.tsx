@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { TRIGRAMS } from "../core/data/hexagrams";
 import { trigramNameFromBits } from "../core/engine";
 import type { ChainStep, GuaCard, Reading, Section } from "../core/types";
+import { briefOfReading } from "../lib/advice";
 
 const REVEAL_STEP = 130;
 
@@ -85,6 +86,51 @@ export function HexFigure({ d }: { d: Reading }) {
         )}
       </div>
     </>
+  );
+}
+
+/** 结果首屏摘要：判词、一句话、宜忌、先做三件事 */
+export function ResultBrief({ d }: { d: Reading }) {
+  const b = briefOfReading(d);
+  return (
+    <div className="result-brief paper-card">
+      <div className="rb-head">
+        <b>{b.word}</b>
+        <span>{b.sub}</span>
+      </div>
+      <p className="rb-line">{b.line}</p>
+      <div className="rb-yiji">
+        <div className="rb-yi">
+          <i>宜</i>
+          <span>{b.yi}</span>
+        </div>
+        <div className="rb-ji">
+          <i>忌</i>
+          <span>{b.ji}</span>
+        </div>
+      </div>
+      <div className="rb-acts-head">先 做 三 件 事</div>
+      <ol className="rb-acts">
+        {b.acts.map((a) => (
+          <li key={a}>{a}</li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** 结果首屏已有摘要时，这里只保留三才，避免判词重复 */
+export function TriadBlock({ d }: { d: Reading }) {
+  return (
+    <div className="tri tri-standalone">
+      {[d.tide, d.moment, d.self].map((it) => (
+        <div className="tri-item" key={it.key}>
+          <span className="tri-k">{it.key}</span>
+          <span className="tri-v">{it.val}</span>
+          <span className="tri-note">{it.note}</span>
+        </div>
+      ))}
+    </div>
   );
 }
 

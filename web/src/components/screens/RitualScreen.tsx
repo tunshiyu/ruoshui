@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { hourBranchFromSolar } from "../../core/bazi";
 import { COIN_TEXT, TRIGRAMS } from "../../core/data/hexagrams";
 import type { Method, Reading } from "../../core/types";
+import { sound } from "../../lib/audio";
+import { player } from "../../lib/player";
 import { sleep, vibrate } from "../../lib/util";
 import { HexLine } from "../reading";
 
@@ -34,6 +36,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
     };
 
     (async () => {
+      sound.play("bell");
       if (!(await wait(900))) return;
       setProgress("焚香净手，默念所问……");
       if (!(await wait(1200))) return;
@@ -46,11 +49,15 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
           setProgress(`铜钱起卦 · 第${"一二三四五六"[round]}掷`);
           setLanded(false);
           setSpinning(true);
+          sound.play("coin");
+          player.duckPulse();
           if (!(await wait(700))) return;
           /* 落定：先落（220ms 形变），停一拍（40ms），再出爻线；
            * 出线后留 300ms 让爻线生长走完（0.26s），再进下一掷 */
           setSpinning(false);
           setLanded(true);
+          sound.play("water");
+          player.duckPulse();
           if (!(await wait(220))) return;
           setLanded(false);
           if (!(await wait(40))) return;
@@ -84,6 +91,8 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
       }
 
       setProgress("卦象已成，撰写断曰……");
+      sound.play("seal");
+      player.duckPulse();
       if (!(await wait(900))) return;
       doneRef.current();
     })();

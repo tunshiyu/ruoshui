@@ -332,6 +332,56 @@ function stanceOf(tide: Triad, moment: Triad): Stance {
   }
 }
 
+/* ================= 反方席位 =================
+ * 判词只由「势」和「机」决定（己只进文案）。反方席位不重新起卦，
+ * 只固定替换其中一个变量，再走同一套 stanceOf，看结论会不会变。
+ * 纯函数：不修改入参，不产生新卦象，也不进档案与分享图。
+ */
+export type RebuttalKind = "tide-with" | "tide-against" | "moment-still";
+
+export interface Rebuttal {
+  kind: RebuttalKind;
+  label: string;
+  hint: string;
+  tide: Triad;
+  moment: Triad;
+  verdict: Stance;
+  /** 覆盖后判词与原判一致 */
+  unchanged: boolean;
+}
+
+export const REBUTTAL_KINDS: RebuttalKind[] = ["tide-with", "tide-against", "moment-still"];
+
+const WITH_TIDE: Triad = { code: "with", key: "势", val: "顺势", note: "假设外部形势完全顺遂。" };
+const AGAINST_TIDE: Triad = { code: "against", key: "势", val: "逆势", note: "假设外部形势完全逆着来。" };
+const STILL_MOMENT: Triad = { key: "机", val: "未动", note: "假设六爻皆静、没有变数。" };
+
+export function rebut(d: Reading, kind: RebuttalKind): Rebuttal {
+  let tide = d.tide;
+  let moment = d.moment;
+  let label: string;
+  let hint: string;
+  switch (kind) {
+    case "tide-with":
+      tide = WITH_TIDE;
+      label = "若形势全顺";
+      hint = "把外力换成完全顺遂，机不变。";
+      break;
+    case "tide-against":
+      tide = AGAINST_TIDE;
+      label = "若形势全逆";
+      hint = "把外力换成完全逆着来，机不变。";
+      break;
+    default:
+      moment = STILL_MOMENT;
+      label = "若六爻皆静";
+      hint = "假设没有动爻、没有变数，势不变。";
+      break;
+  }
+  const verdict = stanceOf(tide, moment);
+  return { kind, label, hint, tide, moment, verdict, unchanged: verdict.word === d.verdict.word };
+}
+
 export function localFuse(
   profile: Profile,
   question: string,

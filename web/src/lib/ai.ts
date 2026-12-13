@@ -10,8 +10,9 @@
 import { MBTI_PROFILES } from "../core/data/mbti";
 import type { Category, MbtiCode, Profile, Reading } from "../core/types";
 
-/** 代理函数地址（Vercel） */
-export const AI_PROXY_URL = "https://glm-proxy-beta.vercel.app/api/glm";
+/** 默认代理地址（腾讯云 CloudBase，国内可直连）。可用 VITE_AI_PROXY_URL 覆盖。 */
+const DEFAULT_AI_PROXY_URL = "https://ruoshui-d4gj4nvp306784ecd.service.tcloudbase.com/api/glm";
+export const AI_PROXY_URL = (import.meta.env.VITE_AI_PROXY_URL || "").trim() || DEFAULT_AI_PROXY_URL;
 export const AI_MODEL_DEFAULT = "GLM-5.3-flashX";
 
 export interface AiConfig {
@@ -43,10 +44,11 @@ export class AiError extends Error {
 }
 
 export const defaultAiConfig = (): AiConfig => ({
-  enabled: Boolean(AI_PROXY_URL),
+  /* 国内代理已就绪，默认使用 AI；额度用完会自动回落本地 */
+  enabled: true,
   endpoint: AI_PROXY_URL,
   apiKey: "",
-  timeout: 80_000,
+  timeout: 30_000,
 });
 
 export const defaultQuota = (): AiQuota => ({ remaining: null, limit: 3, model: "" });
@@ -68,6 +70,11 @@ export function loadAiConfig(): AiConfig {
   }
   /* 旧版本可能存过智谱直连地址；浏览器直连必被 CORS 拦截，直接作废 */
   if (/bigmodel\.cn/i.test(cfg.endpoint)) cfg.endpoint = "";
+  /* 旧的 Vercel 代理国内不可达：自动迁到当前代理，并恢复默认开启 */
+  if (/glm-proxy-beta\.vercel\.app/i.test(cfg.endpoint)) {
+    cfg.endpoint = AI_PROXY_URL;
+    cfg.enabled = true;
+  }
   /* 未配置代理地址时不允许悬空启用 */
   if (!cfg.endpoint) cfg.enabled = false;
   return cfg;
@@ -103,6 +110,7 @@ interface ProxyEnvelope {
   text?: string;
   message?: string;
   code?: string;
+  quotaToken?: string;
 }
 
 export interface ProxyResult {
@@ -124,6 +132,24 @@ async function probeReachable(url: string): Promise<boolean> {
   }
 }
 
+/* 额度令牌：服务端 HMAC 签名，绑定 IP 与自然日；带上它，冷启动后额度不会被重置 */
+const QUOTA_TOKEN_KEY = "xh_quota_token";
+function readQuotaToken(): string {
+  try {
+    return localStorage.getItem(QUOTA_TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+function saveQuotaToken(token?: string): void {
+  if (!token) return;
+  try {
+    localStorage.setItem(QUOTA_TOKEN_KEY, token);
+  } catch {
+    /* 隐私模式忽略 */
+  }
+}
+
 /** 请求自己的代理端点（不直连智谱） */
 export async function proxyRequest(
   cfg: AiConfig,
@@ -137,13 +163,19 @@ export async function proxyRequest(
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (cfg.apiKey) headers["X-Glm-Key"] = cfg.apiKey;
+    /* 令牌放 body，不加自定义请求头：老版本代理的预检白名单里没有它 */
+    const bodyObj: Record<string, unknown> =
+      payload && typeof payload === "object" ? { ...(payload as Record<string, unknown>) } : { payload };
+    const quotaToken = readQuotaToken();
+    if (quotaToken) bodyObj.quotaToken = quotaToken;
     const res = await fetch(cfg.endpoint, {
       method: "POST",
       headers,
-      body: JSON.stringify(payload),
+      body: JSON.stringify(bodyObj),
       signal: controller.signal,
     });
     const data = (await res.json().catch(() => null)) as ProxyEnvelope | null;
+    if (data?.quotaToken) saveQuotaToken(data.quotaToken);
     const quota: Partial<AiQuota> = {};
     if (data && typeof data.remaining === "number") quota.remaining = data.remaining;
     if (data?.limit) quota.limit = data.limit;

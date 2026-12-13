@@ -22,6 +22,7 @@ interface Props {
   brief: string;
   onConfirm: (p: UiProfile) => void;
   toast: (msg: string) => void;
+  confirmLabel?: string;
 }
 
 const HOURS = Array.from({ length: 24 }, (_, i) => ({
@@ -29,7 +30,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => ({
   label: `${String(i).padStart(2, "0")}点 · ${BRANCHES[Math.floor(((i + 1) % 24) / 2)]}时`,
 }));
 
-export function ProfileScreen({ active, initial, brief, onConfirm, toast }: Props) {
+export function ProfileScreen({ active, initial, brief, onConfirm, toast, confirmLabel }: Props) {
   const b = initial?.birth;
   const [date, setDate] = useState(b ? `${b.y}-${pad2(b.m)}-${pad2(b.d)}` : "");
   const [hour, setHour] = useState(b ? (b.hourKnown ? String(b.hour) : "unknown") : "unknown");
@@ -154,7 +155,7 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast }: Prop
         </div>
         <div className="form-foot">
           <button className="btn-primary" id="btn-confirm-profile" type="button" onClick={submit}>
-            确认档案 · 进入设问
+            {confirmLabel || "确认档案 · 进入设问"}
           </button>
         </div>
         <div id="profile-brief">{brief}</div>
