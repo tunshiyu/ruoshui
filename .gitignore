@@ -4,11 +4,15 @@ node_modules/
 # build output
 dist/
 web/dist/
+*.tsbuildinfo
 
 # vercel local state
 .vercel/
 .env
 .env.local
+
+# 本地发布凭据
+.surge-token
 
 # 编辑器 / 工具产物（不属于源码）
 .screenshots/
