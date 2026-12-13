@@ -1,0 +1,10 @@
+#!/bin/bash
+# Web 函数启动文件：拉起 HTTP 服务并监听 9000 端口
+export PORT=9000
+cd "$(dirname "$0")" || exit 1
+for p in /var/lang/node20/bin/node /var/lang/node18/bin/node /var/lang/node16/bin/node /var/lang/node14/bin/node; do
+  if [ -x "$p" ]; then
+    exec "$p" server.js
+  fi
+done
+exec node server.js

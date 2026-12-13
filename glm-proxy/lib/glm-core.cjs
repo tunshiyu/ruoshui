@@ -1,0 +1,451 @@
+/* 上善若水 · GLM 转发核心（平台无关 · 加固版）
+ *
+ * 适配器只负责把各自的 HTTP 事件转换成 { method, headers, body, query, clientIp }。
+ *
+ * 环境变量：
+ *   GLM_API_KEY       必填 · 智谱开放平台密钥（只在服务端，绝不返回给前端）
+ *   GLM_MODEL         选填 · 默认 glm-5.3-flashx
+ *   FREE_LIMIT        选填 · 默认 3（每 IP 每天）
+ *   GLOBAL_DAILY_CAP  选填 · 默认 300（所有 IP 合计每天，兜底成本）
+ *   ALLOW_ORIGINS     必填 · 逗号分隔的完整来源，例如 https://ruoshui.surge.sh
+ *   REQUIRE_ORIGIN    选填 · 默认 1（没有 Origin 头直接拒绝，挡脚本直连）
+ *   ALLOW_LOCALHOST   选填 · 默认 0（本地开发时设 1）
+ *   IP_SALT           必填 · IP 哈希盐（长随机串）
+ *   QUOTA_SECRET      必填 · 额度令牌签名密钥（长随机串）
+ *   RATE_LIMIT        选填 · 默认 2（每 IP 每 20 秒）
+ *   HEALTH_TOKEN      选填 · 设置后 ?health=1&token=xxx 才做真实上游探测
+ *   DISABLE_BUILTIN   选填 · 1 = 停用内置密钥（只允许用户自带 Key）
+ *   GLM_THINKING      选填 · 1 = 开启思考模式（默认关闭，省 token）
+ *   KV_REST_URL / KV_REST_TOKEN  选填 · Upstash 兼容 REST 存储，用于额度持久化
+ */
+"use strict";
+
+const { createHash, createHmac, timingSafeEqual } = require("node:crypto");
+
+const UPSTREAM = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+const MODEL = process.env.GLM_MODEL || "glm-5.3-flashx";
+const FREE_LIMIT = Math.max(0, Number(process.env.FREE_LIMIT || 3));
+const GLOBAL_DAILY_CAP = Math.max(0, Number(process.env.GLOBAL_DAILY_CAP || 300));
+const RATE_LIMIT = Math.max(1, Number(process.env.RATE_LIMIT || 2));
+const RATE_WINDOW_MS = 20_000;
+const GLOBAL_RATE = 30; // 每分钟全站上限
+const GLOBAL_RATE_WINDOW_MS = 60_000;
+const REQUIRE_ORIGIN = process.env.REQUIRE_ORIGIN !== "0";
+const ALLOW_LOCALHOST = process.env.ALLOW_LOCALHOST === "1";
+const DISABLE_BUILTIN = process.env.DISABLE_BUILTIN === "1";
+const THINKING = process.env.GLM_THINKING === "1";
+const HEALTH_TOKEN = String(process.env.HEALTH_TOKEN || "");
+const IP_SALT = process.env.IP_SALT || "ruoshui-glm";
+const QUOTA_SECRET = process.env.QUOTA_SECRET || IP_SALT;
+const KV_URL = String(process.env.KV_REST_URL || "").replace(/\/$/, "");
+const KV_TOKEN = String(process.env.KV_REST_TOKEN || "");
+const TIMEOUT_MS = 55_000;
+const MAX_BRIEF = 4 * 1024;
+const MAX_TOKENS = 1200;
+
+const ALLOW_ORIGINS = (process.env.ALLOW_ORIGINS || "https://ruoshui.surge.sh")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+const SYSTEM_PROMPT = [
+  "你是「上善若水·象数推理台」的AI解读引擎，融合易经卦象、命盘与MBTI人格视角撰写占卜断语。",
+  "用户已完成起卦，全部既定结果见用户消息中的JSON；你不得更换或推翻其中的卦与爻，只做解读。",
+  "输出要求：",
+  "1. 简体中文，纯文本，恰好四段，每段依次以【总断】【卦象】【人格】【行动】开头；",
+  "2. 全文520至760字，语气克制、具体、有洞察力，不堆砌玄学套话；",
+  "3. 【总断】回应所问并给出整体趋势判断；【卦象】依次解读本卦、互卦与之卦，点明动爻含义（若无动爻则论静守）；【人格】结合人格类型、盲点与该议题的透镜，分析提问者的行为倾向；【行动】给出至多3条可执行建议，以句号分隔；",
+  "4. 解读需自然融入提问者的人格画像与盲点、星座、生肖、八字日主强弱与所在城市等命盘背景信息；",
+  "5. 本内容属民俗文化娱乐演绎：不做宿命论式绝对断言，不输出医疗、法律、投资收益类承诺；",
+  "6. 不要使用任何markdown符号、星号、井号或代码块。",
+].join("\n");
+
+/* ================= 通用工具 ================= */
+function lowerHeaders(headers) {
+  const out = {};
+  for (const [k, v] of Object.entries(headers || {})) {
+    out[String(k).toLowerCase()] = Array.isArray(v) ? v.join(",") : String(v);
+  }
+  return out;
+}
+
+function isAllowed(origin) {
+  if (!origin) return !REQUIRE_ORIGIN;
+  if (origin === "null") return false; // 沙箱 iframe / 本地文件一律拒绝
+  if (ALLOW_ORIGINS.includes("*") || ALLOW_ORIGINS.includes(origin)) return true;
+  if (ALLOW_LOCALHOST && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return true;
+  return false;
+}
+
+function corsHeaders(origin) {
+  const h = {
+    Vary: "Origin",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Glm-Key, X-Quota-Token",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (origin && isAllowed(origin)) h["Access-Control-Allow-Origin"] = origin;
+  return h;
+}
+
+function json(status, data, cors, extra) {
+  return {
+    status,
+    headers: { ...cors, ...(extra || {}), "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(data),
+  };
+}
+
+/**
+ * 取真实客户端 IP：X-Forwarded-For 的**最后一段**是网关追加的，
+ * 第一段是客户端可伪造的（伪造它就能无限换额度）。
+ */
+function resolveIp(h, adapterIp) {
+  const xff = String(h["x-forwarded-for"] || "");
+  const last = xff ? xff.split(",").pop().trim() : "";
+  return last || String(h["x-real-ip"] || "").trim() || String(adapterIp || "").trim() || "anonymous";
+}
+
+function ipId(ip) {
+  return createHash("sha256").update(`${IP_SALT}|${ip}`).digest("hex").slice(0, 24);
+}
+
+function dayKey() {
+  return new Date().toISOString().slice(0, 10).replace(/-/g, "");
+}
+
+function log(route, id, status, extra) {
+  console.log("[glm]", JSON.stringify({ route, ip: String(id).slice(0, 8), status, ...(extra || {}) }));
+}
+
+/* ================= 存储：内存（默认）或 KV（可选） ================= */
+const mem = new Map();
+function memGet(key) {
+  const hit = mem.get(key);
+  if (!hit) return 0;
+  if (hit.expires && hit.expires < Date.now()) {
+    mem.delete(key);
+    return 0;
+  }
+  return hit.value;
+}
+function memIncr(key, ttlMs) {
+  const v = memGet(key) + 1;
+  mem.set(key, { value: v, expires: Date.now() + ttlMs });
+  return v;
+}
+
+async function kvCmd(cmd) {
+  const r = await fetch(KV_URL, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${KV_TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(cmd),
+    signal: AbortSignal.timeout(4000),
+  });
+  const d = await r.json().catch(() => null);
+  return d && typeof d.result !== "undefined" ? d.result : null;
+}
+
+async function storeGet(key) {
+  if (KV_URL && KV_TOKEN) {
+    try {
+      const v = await kvCmd(["GET", key]);
+      return Number(v) || 0;
+    } catch {
+      return memGet(key); // KV 抖动时退回内存，不放行也不误杀
+    }
+  }
+  return memGet(key);
+}
+
+async function storeIncr(key, ttlSec) {
+  if (KV_URL && KV_TOKEN) {
+    try {
+      const v = await kvCmd(["INCR", key]);
+      if (v !== null) {
+        await kvCmd(["EXPIRE", key, ttlSec]).catch(() => {});
+        memIncr(key, ttlSec * 1000);
+        return Number(v) || 0;
+      }
+    } catch {
+      /* 落到内存 */
+    }
+  }
+  return memIncr(key, ttlSec * 1000);
+}
+
+/* ================= 速率限制（内存滑窗） ================= */
+const windows = new Map();
+function hitWindow(key, limit, windowMs) {
+  const now = Date.now();
+  const list = (windows.get(key) || []).filter((t) => now - t < windowMs);
+  if (list.length >= limit) return Math.ceil((windowMs - (now - list[0])) / 1000);
+  list.push(now);
+  windows.set(key, list);
+  return 0;
+}
+
+/* ================= 额度令牌：HMAC 签名，绑定 IP 哈希与自然日 ================= */
+function signToken(payload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = createHmac("sha256", QUOTA_SECRET).update(body).digest("base64url");
+  return `${body}.${sig}`;
+}
+
+function readToken(token, id, day) {
+  if (!token || typeof token !== "string" || token.length > 400) return 0;
+  const dot = token.lastIndexOf(".");
+  if (dot < 1) return 0;
+  const body = token.slice(0, dot);
+  const sig = token.slice(dot + 1);
+  const expect = createHmac("sha256", QUOTA_SECRET).update(body).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expect);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return 0;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    if (p.d !== day || p.i !== id) return 0; // 换 IP 或跨天即失效
+    return Math.max(0, Number(p.n) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+/* ================= brief 校验：限制体积与字段长度，防止把代理当免费 LLM ================= */
+function sanitize(value, depth, key) {
+  if (depth > 4) return null;
+  if (typeof value === "string") {
+    const max = key === "所问" ? 80 : 240;
+    return value.length > max ? null : value;
+  }
+  if (typeof value === "number" || typeof value === "boolean") return value;
+  if (Array.isArray(value)) {
+    if (value.length > 12) return null;
+    const out = [];
+    for (const item of value) {
+      const v = sanitize(item, depth + 1, "");
+      if (v === null) return null;
+      out.push(v);
+    }
+    return out;
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (k.length > 24) return null;
+      const sv = sanitize(v, depth + 1, k);
+      if (sv === null) return null;
+      out[k] = sv;
+    }
+    return out;
+  }
+  return null;
+}
+
+function parseBrief(brief) {
+  if (!brief || typeof brief !== "object" || Array.isArray(brief)) return null;
+  const clean = sanitize(brief, 0, "");
+  if (!clean) return null;
+  const text = JSON.stringify(clean, null, 1);
+  if (text.length > MAX_BRIEF) return null;
+  return text;
+}
+
+/* ================= 上游 ================= */
+function aiPayload(messages) {
+  const body = { model: MODEL, messages, max_tokens: MAX_TOKENS };
+  if (THINKING && /^glm-5(\.|$)/i.test(MODEL)) {
+    body.thinking = { type: "enabled" };
+    body.reasoning_effort = "low";
+  }
+  return body;
+}
+
+function extractContent(data) {
+  const msg = data && data.choices && data.choices[0] && data.choices[0].message;
+  const text = (msg && msg.content) || "";
+  return typeof text === "string" ? text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim() : "";
+}
+
+function upstreamError(data) {
+  const e = data && data.error;
+  return String((e && (e.code || e.message)) || (data && (data.msg || data.message)) || "").slice(0, 200);
+}
+
+/** 真实上游探测：只有带对 HEALTH_TOKEN 才能调用，否则会被刷 token */
+async function health(cors) {
+  if (!process.env.GLM_API_KEY) {
+    return json(200, { ok: false, code: "nokey", message: "服务端未配置 GLM_API_KEY" }, cors);
+  }
+  const t0 = Date.now();
+  try {
+    const r = await fetch(UPSTREAM, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GLM_API_KEY}` },
+      body: JSON.stringify(aiPayload([{ role: "user", content: "ping" }])),
+      signal: AbortSignal.timeout(25_000),
+    });
+    const d = await r.json().catch(() => null);
+    const out = { ok: r.ok, status: r.status, ms: Date.now() - t0, model: MODEL, error: r.ok ? null : upstreamError(d) || `HTTP ${r.status}` };
+    log("health", "health", r.status, { ms: out.ms });
+    return json(200, out, cors);
+  } catch (e) {
+    const out = { ok: false, ms: Date.now() - t0, model: MODEL, error: String((e && e.name) || e) };
+    log("health", "health", 500, { ms: out.ms });
+    return json(200, out, cors);
+  }
+}
+
+/* ================= 入口 ================= */
+async function handleHttp({ method, headers, body, query, clientIp }) {
+  const h = lowerHeaders(headers);
+  const origin = h.origin || "";
+  const cors = corsHeaders(origin);
+  if (!isAllowed(origin)) {
+    return json(403, { code: "forbidden", message: "来源不被允许" }, cors);
+  }
+
+  const m = String(method || "GET").toUpperCase();
+  if (m === "OPTIONS") return { status: 204, headers: cors, body: "" };
+  if (m !== "POST" && m !== "GET") {
+    return json(405, { code: "method_not_allowed", message: "仅支持 POST 与 GET" }, cors);
+  }
+
+  const ip = resolveIp(h, clientIp);
+  const id = ipId(ip);
+  const day = dayKey();
+  const quotaKey = `q:${day}:${id}`;
+  const globalKey = `g:${day}`;
+  const tokenUsed = readToken(h["x-quota-token"], id, day);
+  let used = Math.max(await storeGet(quotaKey), tokenUsed);
+
+  const reply = (status, data, extra) =>
+    json(status, { ...data, quotaToken: signToken({ d: day, i: id, n: used }) }, cors, extra);
+
+  if (m === "GET") {
+    const q = query || {};
+    if (q.health === "1" || q.health === 1) {
+      /* 默认只回本地状态；真实探测要带 HEALTH_TOKEN */
+      if (!HEALTH_TOKEN || String(q.token || "") !== HEALTH_TOKEN) {
+        return json(200, { ok: true, mode: "local", model: MODEL, message: "代理在线（未做上游探测）" }, cors);
+      }
+      return health(cors);
+    }
+    return reply(200, { remaining: Math.max(0, FREE_LIMIT - used), limit: FREE_LIMIT });
+  }
+
+  /* 速率限制：单 IP 滑窗 + 全站滑窗 */
+  const waitIp = hitWindow(`r:${id}`, RATE_LIMIT, RATE_WINDOW_MS);
+  if (waitIp > 0) {
+    return reply(429, { code: "rate_limit", message: `请求太快了，${waitIp} 秒后再试` }, { "Retry-After": String(waitIp) });
+  }
+  const waitAll = hitWindow("r:*", GLOBAL_RATE, GLOBAL_RATE_WINDOW_MS);
+  if (waitAll > 0) {
+    return reply(429, { code: "rate_limit", message: "服务繁忙，请稍后再试" }, { "Retry-After": String(waitAll) });
+  }
+
+  let payload = body;
+  if (Buffer.isBuffer(payload)) payload = payload.toString("utf8");
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      payload = null;
+    }
+  }
+  if (!payload || typeof payload !== "object") {
+    return reply(400, { code: "bad_json", message: "请求体不是合法 JSON" });
+  }
+
+  const rawKey = String(h["x-glm-key"] || "").trim();
+  const userKey = /^[A-Za-z0-9._-]{16,128}$/.test(rawKey) ? rawKey : "";
+  if (rawKey && !userKey) {
+    return reply(400, { code: "bad_key", message: "API Key 格式不对" });
+  }
+  if (!userKey && DISABLE_BUILTIN) {
+    return reply(503, { code: "builtin_disabled", message: "内置体验额度已停用，请使用自己的 API Key" });
+  }
+  const key = userKey || process.env.GLM_API_KEY;
+  if (!key) {
+    return reply(500, { code: "nokey", message: "服务端未配置 GLM_API_KEY" });
+  }
+
+  if (payload.ping) {
+    return reply(200, { ok: true, remaining: userKey ? null : Math.max(0, FREE_LIMIT - used), limit: FREE_LIMIT });
+  }
+
+  /* 令牌也可以放在 body 里（前端放 body，避免新增请求头触发预检） */
+  const bodyToken = readToken(String(payload.quotaToken || ""), id, day);
+  if (bodyToken > used) used = bodyToken;
+
+  const briefText = parseBrief(payload.brief);
+  if (!briefText) {
+    return reply(400, { code: "bad_brief", message: "brief 不合法或过大" });
+  }
+
+  if (!userKey) {
+    if (used >= FREE_LIMIT) {
+      log("quota", id, 429);
+      return reply(429, { code: "quota", message: "内置体验额度已用完，请使用自己的 API Key", remaining: 0, limit: FREE_LIMIT });
+    }
+    const spent = await storeGet(globalKey);
+    if (spent >= GLOBAL_DAILY_CAP) {
+      log("budget", id, 503, { spent });
+      return reply(503, { code: "budget", message: "今日体验额度已用完，请使用自己的 API Key", remaining: 0, limit: FREE_LIMIT });
+    }
+  }
+
+  const t0 = Date.now();
+  let upstream;
+  try {
+    upstream = await fetch(UPSTREAM, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify(
+        aiPayload([
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: briefText },
+        ]),
+      ),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (e) {
+    const timedOut = e && (e.name === "TimeoutError" || e.name === "AbortError");
+    log("chat", id, 502, { ms: Date.now() - t0, err: String((e && e.name) || e) });
+    return reply(502, { code: "upstream", message: timedOut ? "上游超时，请重试" : "上游网络不可达" });
+  }
+
+  const data = await upstream.json().catch(() => null);
+  if (!upstream.ok) {
+    /* 上游原文只进日志，不回前端，避免泄露内部细节 */
+    log("chat", id, 502, { ms: Date.now() - t0, upstream: upstream.status, err: upstreamError(data) });
+    return reply(502, { code: "upstream", message: "上游返回异常，请稍后重试" });
+  }
+  const text = extractContent(data);
+  if (!text) {
+    return reply(502, { code: "empty", message: "上游未返回正文（可能被截断），请重试" });
+  }
+
+  let remaining = null;
+  if (!userKey) {
+    await storeIncr(quotaKey, 86_400);
+    await storeIncr(globalKey, 86_400);
+    remaining = Math.max(0, FREE_LIMIT - (used + 1));
+  }
+  log("chat", id, 200, { ms: Date.now() - t0, own: userKey ? 0 : 1, tokens: (data && data.usage && data.usage.total_tokens) || 0 });
+  return json(
+    200,
+    {
+      text,
+      remaining,
+      limit: FREE_LIMIT,
+      model: MODEL,
+      quotaToken: signToken({ d: day, i: id, n: userKey ? used : used + 1 }),
+    },
+    cors,
+  );
+}
+
+module.exports = { handleHttp };

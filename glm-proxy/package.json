@@ -2,6 +2,10 @@
   "name": "ruoshui-glm-proxy",
   "private": true,
   "type": "module",
-  "description": "上善若水 · 智谱 GLM 转发函数（Vercel）",
+  "description": "上善若水 · 智谱 GLM 转发函数（Vercel / CloudBase / FC）",
+  "scripts": {
+    "build:functions": "node scripts/build-functions.mjs",
+    "test": "node --test"
+  },
   "engines": { "node": "24.x" }
 }
