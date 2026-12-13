@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { BRANCHES, hourBranchFromSolar } from "../core/bazi";
 import { coinFaceTexture } from "./textures";
 import { canvas2d, FONT, TAU, texFrom } from "./util";
 
@@ -89,21 +90,36 @@ export function hourDial() {
       g.fillStyle = "#f6da94";
       g.font = `54px ${FONT}`;
       g.textAlign = "center";
-      g.fillText("子丑寅卯辰巳午未申酉戌亥"[i / 6], 0, -296);
+      g.fillText(BRANCHES[i / 6], 0, -296);
     }
     g.rotate(TAU / 72);
   }
-  g.rotate((Math.floor((new Date().getHours() + 1) / 2) * TAU) / 12);
-  g.fillStyle = "#fcce74";
-  g.beginPath();
-  g.moveTo(-14, -184);
-  g.lineTo(0, -226);
-  g.lineTo(14, -184);
-  g.fill();
+  const texture = texFrom(c);
+  let branch = -1;
+  // 空闲时钟面跨时辰更新，提交后锁定起卦时间，复用同一张纹理。
+  const pointTo = (date: Date) => {
+    const next = hourBranchFromSolar(date.getHours());
+    if (next === branch) return;
+    branch = next;
+    g.save();
+    g.beginPath();
+    g.arc(0, 0, 227, 0, TAU);
+    g.clip();
+    g.clearRect(-228, -228, 456, 456);
+    g.rotate((branch * TAU) / 12);
+    g.fillStyle = "#fcce74";
+    g.beginPath();
+    g.moveTo(-14, -184);
+    g.lineTo(0, -226);
+    g.lineTo(14, -184);
+    g.fill();
+    g.restore();
+    texture.needsUpdate = true;
+  };
   const dial = new THREE.Mesh(
     new THREE.PlaneGeometry(8.4, 8.4),
     new THREE.MeshBasicMaterial({
-      map: texFrom(c),
+      map: texture,
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -112,5 +128,5 @@ export function hourDial() {
   );
   dial.rotation.x = -Math.PI / 2;
   dial.position.y = 0.084;
-  return dial;
+  return { mesh: dial, pointTo };
 }

@@ -183,7 +183,9 @@ export class Divination {
   private readonly sparks: Sparks;
   private readonly barRoot = new THREE.Group();
   private readonly coins = createCoins();
-  private readonly dial = hourDial();
+  private readonly clock = hourDial();
+  private readonly dial = this.clock.mesh;
+  private nextClockCheck = 0;
   private blend = 0;
   private idle = true;
   private inFlight = false;
@@ -194,6 +196,7 @@ export class Divination {
   light = 0;
   preview(timeMode: boolean) {
     this.timeMode = timeMode;
+    this.nextClockCheck = 0;
   }
   select(key: GuaKey | null) {
     this.selected = key;
@@ -255,6 +258,7 @@ export class Divination {
     this.clear();
     this.idle = false;
     this.timeMode = reading.meta.method === "time";
+    if (this.timeMode) this.clock.pointTo(reading.meta.time);
     this.reading = reading;
     this.question = question;
     this.shown = 0;
@@ -675,6 +679,10 @@ export class Divination {
 
   update(t: number, dt: number): void {
     this.tweens.update(dt * (this.reduced ? 4 : 1));
+    if (this.idle && this.timeMode && t >= this.nextClockCheck) {
+      this.clock.pointTo(new Date());
+      this.nextClockCheck = t + 1;
+    }
     if (this.reduced) t = 0;
     this.blend = damp(this.blend, this.timeMode && this.shown < 6 ? 1 : 0, 8, dt);
     this.dial.visible = this.blend > 0.01;

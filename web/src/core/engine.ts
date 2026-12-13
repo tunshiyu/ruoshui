@@ -64,11 +64,11 @@ const NUM_TO_TRIGRAM: Record<number, string> = {
 };
 
 /* 梅花时间起卦(公历历数简化法): 年支数+月+日 → 上卦, 加时支数 → 下卦, 总和取动爻 */
-function timeCastLines(solarH: number, now: Date): number[] {
+function timeCastLines(castHour: number, now: Date): number[] {
   const y = now.getFullYear(),
     m = now.getMonth() + 1,
     d = now.getDate();
-  const hn = hourBranchFromSolar(solarH) + 1;
+  const hn = hourBranchFromSolar(castHour) + 1;
   const yn = ((((y - 4) % 12) + 12) % 12) + 1;
   const s1 = yn + m + d;
   const up = NUM_TO_TRIGRAM[s1 % 8 || 8];
@@ -389,6 +389,8 @@ export function localFuse(
   method: Method,
   attempt: number,
   now: Date,
+  // 新卦按提交时的本地钟点取时支。复现旧版本时可显式传入旧时数。
+  castHour = now.getHours(),
 ): Reading {
   const chart = profile.chart;
   const mbti = profile.mbti || "ENTP";
@@ -397,7 +399,7 @@ export function localFuse(
   const rng = makeRng(seedStr);
 
   /* --- 起课 --- */
-  const lines = method === "coin" ? castCoins(rng) : timeCastLines(chart.solarH, now);
+  const lines = method === "coin" ? castCoins(rng) : timeCastLines(castHour, now);
   const cast = hexFromLines(lines);
   const ben = HEXAGRAMS[cast.ben];
   const bian = HEXAGRAMS[cast.bian];

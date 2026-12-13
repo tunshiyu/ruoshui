@@ -209,25 +209,21 @@ export default function App() {
     setScreen("ask");
   }
 
-  function castRitual(attemptNo: number) {
+  function onCast(q: { question: string; category: Category; method: Method }) {
     if (!profile) {
       setScreen("profile");
       return;
     }
-    const token = ++tokenRef.current;
-    const data = localFuse(profile, question, category, method, attemptNo, new Date());
-    setAttempt(attemptNo);
-    setRitual({ data, token });
-    setScreen("ritual");
-  }
-
-  function onCast(q: { question: string; category: Category; method: Method }) {
-    if (!profile) return;
+    // 同一次提交直接使用表单快照，避免读到 React 上次渲染的设问和起卦方式。
+    const hkey = fnv1a(`${profile.key}|${q.question}|${q.category}`).toString(36);
+    const attemptNo = nextAttempt(hkey);
+    const data = localFuse(profile, q.question, q.category, q.method, attemptNo, new Date());
     setQuestion(q.question);
     setCategory(q.category);
     setMethod(q.method);
-    const hkey = fnv1a(`${profile.key}|${q.question}|${q.category}`).toString(36);
-    castRitual(nextAttempt(hkey));
+    setAttempt(attemptNo);
+    setRitual({ data, token: ++tokenRef.current });
+    setScreen("ritual");
   }
 
   function onRitualDone() {
@@ -254,9 +250,7 @@ export default function App() {
   }
 
   function onAgain() {
-    if (!profile) return;
-    const hkey = fnv1a(`${profile.key}|${question}|${category}`).toString(36);
-    castRitual(nextAttempt(hkey));
+    onCast({ question, category, method });
   }
 
   async function onCopy() {
@@ -442,13 +436,7 @@ export default function App() {
           toast={toast}
         />
         {screen === "ritual" && ritual && profile && (
-          <RitualScreen
-            key={ritual.token}
-            data={ritual.data}
-            method={method}
-            solarH={profile.chart.solarH}
-            onDone={onRitualDone}
-          />
+          <RitualScreen key={ritual.token} data={ritual.data} method={method} onDone={onRitualDone} />
         )}
         {screen === "result" && result && profile && (
           <ResultScreen

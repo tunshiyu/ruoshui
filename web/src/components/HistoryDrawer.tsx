@@ -102,7 +102,7 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
                     setDetailId(it.id);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
                       e.preventDefault();
                       setDetailId(it.id);
                     }

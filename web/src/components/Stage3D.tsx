@@ -1,5 +1,6 @@
 /* 三维象数台：Three.js 舞台 + 国风 HUD。算法与文案全部复用现有引擎。 */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BRANCHES, hourBranchFromSolar } from "../core/bazi";
 import { detectCategory, fnv1a, localFuse } from "../core/engine";
 import type { Category, Method, Reading } from "../core/types";
 import { avoidText, favorText } from "../lib/advice";
@@ -8,7 +9,13 @@ import { sound } from "../lib/audio";
 import { player } from "../lib/player";
 import { buildReportText } from "../lib/report";
 import { engineButtonLabel } from "../lib/result";
-import { archiveOf, nextAttempt, patchHistoryEngine, saveHistoryEntry } from "../lib/storage";
+import {
+  type ArchivedReading,
+  archiveOf,
+  nextAttempt,
+  patchHistoryEngine,
+  saveHistoryEntry,
+} from "../lib/storage";
 import { copyText } from "../lib/util";
 import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination";
 import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
@@ -36,6 +43,20 @@ interface Props {
 }
 
 const CATEGORIES: Category[] = ["事业", "感情", "财富", "学业", "决策"];
+
+const DAILY_QUESTION = "今日一卦：今天最需要注意什么？";
+
+function dayKey(d = new Date()) {
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function lastDaily() {
+  try {
+    return localStorage.getItem("xh_daily");
+  } catch {
+    return null;
+  }
+}
 
 export function Stage3DView({
   blocked,
@@ -70,6 +91,10 @@ export function Stage3DView({
   const [focused, setFocused] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const drag = useRef<number | null>(null);
+  const pending = useRef<ArchivedReading | null>(null);
+  const [today, setToday] = useState(dayKey);
+  const [dailyDate, setDailyDate] = useState(lastDaily);
+  const dailyDone = dailyDate === today;
   const activeReading = useRef<Reading | null>(null);
   const handle = (
     <button
@@ -119,6 +144,27 @@ export function Stage3DView({
     return `${c.starSign}座 · 生肖${c.zodiac} · 日主「${c.dayMaster}」${c.strengthLabel} · ${profile.mbti} · ${c.city.name}${c.hourBranchName}`;
   }, [profile]);
 
+  // 跨午夜和其他标签页完成今日一卦时同步入口。
+  useEffect(() => {
+    const refresh = () => {
+      const date = dayKey();
+      if (today !== date) setToday(date);
+    };
+    const sync = (e: StorageEvent) => {
+      if (e.key === "xh_daily" || e.key === null) setDailyDate(lastDaily());
+    };
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = window.setTimeout(refresh, next.getTime() - now.getTime() + 50);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("storage", sync);
+    };
+  }, [today]);
+
   /* 挂载舞台 */
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -152,6 +198,21 @@ export function Stage3DView({
               if (p === "casting") sound.play("bell");
               if (p === "revealing") sound.play("paper");
               if (p === "result") {
+                // 落印后才留档，避免提前揭晓和未完成就占用今日次数。
+                const item = pending.current;
+                pending.current = null;
+                if (item) {
+                  if (item.question === DAILY_QUESTION) {
+                    const date = dayKey(new Date(item.id));
+                    setDailyDate(date);
+                    try {
+                      localStorage.setItem("xh_daily", date);
+                    } catch {
+                      // 存储受限时由页面状态记录。
+                    }
+                  }
+                  saveHistoryEntry(item);
+                }
                 chime = window.setTimeout(() => sound.play("bell"), 180);
               }
             },
@@ -269,7 +330,8 @@ export function Stage3DView({
       const attempt = nextAttempt(hkey);
       const data = localFuse(profile, q, cat, m, attempt, new Date());
       const item = archiveOf({ data, engine: "local", aiText: "", fallbackReason: "" }, q, profile.mbti);
-      saveHistoryEntry(item);
+      pending.current = item;
+      setQuestion(q);
       setHistId(item.id);
       setReading(data);
       setLineIndex(-1);
@@ -290,45 +352,29 @@ export function Stage3DView({
       toast("问题请控制在 60 字以内");
       return;
     }
+    if (q === DAILY_QUESTION) return onDaily();
     cast(q, category, method);
   }
 
-  /* 今日一卦：每天一次，给回访一个固定理由 */
-  const dayKey = (() => {
-    const d = new Date();
-    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
-  })();
-  const [dailyDone, setDailyDone] = useState(() => {
-    try {
-      return localStorage.getItem("xh_daily") === dayKey;
-    } catch {
-      return false;
-    }
-  });
-
   function onDaily() {
     if (!ready) return;
-    if (dailyDone) {
+    const date = dayKey();
+    setToday(date);
+    if (dailyDate === date || lastDaily() === date) {
+      setDailyDate(date);
       toast("今日已起过卦，明日再来");
       return;
     }
-    try {
-      localStorage.setItem("xh_daily", dayKey);
-    } catch {
-      /* 隐私模式忽略 */
-    }
-    setDailyDone(true);
-    const q = "今日一卦：今天最需要注意什么？";
-    setQuestion(q);
-    cast(q, "决策", "coin");
+    cast(DAILY_QUESTION, "决策", "coin");
   }
 
   function onAgain() {
-    if (!reading) return;
+    if (!reading || question === DAILY_QUESTION) return;
     cast(question.trim() || "此问", reading.meta.category, reading.meta.method);
   }
 
   function onReask() {
+    if (question === DAILY_QUESTION) setQuestion("");
     activeReading.current = null;
     stageRef.current?.reset();
     setReading(null);
@@ -475,7 +521,7 @@ export function Stage3DView({
                   若水
                 </span>
               </h1>
-              <p>一事一问，{method === "coin" ? "铜钱落水，六爻成象" : "以时取数，静候成象"}</p>
+              <p>一事一问，{method === "coin" ? "铜钱落水，六爻成象" : "按本地时辰取数，时辰内卦象相同"}</p>
             </div>
             <div className="s3-prompt">
               <div className="s3-labels">
@@ -559,7 +605,7 @@ export function Stage3DView({
             {phase === "revealing"
               ? "六爻已成 · 静观其象"
               : timeMethod
-                ? "梅花时间卦 · 依时成象"
+                ? `梅花时间卦 · ${BRANCHES[hourBranchFromSolar(reading.meta.time.getHours())]}时成象`
                 : `第 ${Math.min(linesDone + 1, 6)} 爻 · ${busy ? "铜钱落水，静候成爻" : auto ? "自动连掷中" : coarse ? "轻触水面掷钱" : "点击水面或按空格掷钱"}`}
           </div>
           {!timeMethod && phase === "casting" && (
@@ -681,8 +727,13 @@ export function Stage3DView({
               </button>
             </div>
             <div className="s3-row s3-actions">
-              <button className="s3-primary" type="button" onClick={onAgain}>
-                再起一卦
+              <button
+                className="s3-primary"
+                type="button"
+                onClick={onAgain}
+                disabled={question === DAILY_QUESTION}
+              >
+                {question === DAILY_QUESTION ? "今日已起卦" : "再起一卦"}
               </button>
               <button className="s3-btn" type="button" onClick={onReask}>
                 换一问

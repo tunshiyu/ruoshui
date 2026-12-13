@@ -41,6 +41,8 @@ describe("引擎 ⇄ 旧实现一致性", () => {
         c.method as Method,
         c.attempt,
         new Date(c.at),
+        // 旧版时间卦按档案时辰取数。显式还原当时的输入，保留 384 条原始哈希。
+        chart.solarH,
       );
       const got = sha(JSON.stringify(project(reading, chart)));
       if (got !== hashes[i]) {

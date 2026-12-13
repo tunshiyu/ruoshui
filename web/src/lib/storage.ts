@@ -28,16 +28,25 @@ export function saveStoredProfile(p: StoredProfile): void {
 }
 
 /* ---------------- 起课次数 ---------------- */
+// 隐私模式或配额耗尽时，至少在当前页面继续计数。
+const attemptsInMemory = new Map<string, number>();
+
 export function nextAttempt(key: string): number {
   let map: Record<string, number> = {};
   try {
-    map = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "{}") as Record<string, number>;
+    const saved = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) map = saved;
   } catch {
     map = {};
   }
-  const n = (map[key] || 0) + 1;
+  const n = Math.max(Number.isSafeInteger(map[key]) ? map[key] : 0, attemptsInMemory.get(key) ?? 0) + 1;
   map[key] = n;
-  localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(map));
+  try {
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(map));
+    attemptsInMemory.delete(key);
+  } catch {
+    attemptsInMemory.set(key, n);
+  }
   return n;
 }
 
@@ -73,7 +82,8 @@ export interface ArchivedReading {
 
 export function readHistory(): ArchivedReading[] {
   try {
-    return JSON.parse(localStorage.getItem(HIST_KEY) || "[]") as ArchivedReading[];
+    const list = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
   } catch {
     return [];
   }
@@ -82,13 +92,14 @@ export function readHistory(): ArchivedReading[] {
 /** 写满则逐条丢弃最旧的；只剩一条还写不进时，剥掉体积最大的 aiText 再试 */
 export function writeHistory(list: ArchivedReading[]): void {
   const arr = list.slice(0, HIST_MAX);
-  while (arr.length) {
+  while (true) {
     try {
       localStorage.setItem(HIST_KEY, JSON.stringify(arr));
       return;
     } catch {
       /* 继续瘦身 */
     }
+    if (!arr.length) return;
     if (arr.length === 1) {
       const slim = [{ ...arr[0], aiText: "" }];
       try {

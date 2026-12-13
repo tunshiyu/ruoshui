@@ -12,11 +12,10 @@ import { HexLine } from "../reading";
 interface Props {
   data: Reading;
   method: Method;
-  solarH: number;
   onDone: () => void;
 }
 
-export function RitualScreen({ data, method, solarH, onDone }: Props) {
+export function RitualScreen({ data, method, onDone }: Props) {
   const [progress, setProgress] = useState("凝神静气……");
   const [revealed, setRevealed] = useState<number[]>([]);
   const [coins, setCoins] = useState(false);
@@ -73,7 +72,7 @@ export function RitualScreen({ data, method, solarH, onDone }: Props) {
         const y = now.getFullYear();
         const m = now.getMonth() + 1;
         const d = now.getDate();
-        const hn = hourBranchFromSolar(solarH) + 1;
+        const hn = hourBranchFromSolar(now.getHours()) + 1;
         const yn = ((((y - 4) % 12) + 12) % 12) + 1;
         const s1 = yn + m + d;
         const s2 = s1 + hn;
