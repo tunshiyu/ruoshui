@@ -138,7 +138,7 @@ export function archiveOf(r: PersistableResult, question: string, mbti: MbtiCode
   return {
     v: 2,
     id: Date.now(),
-    time: fmtDate(new Date()),
+    time: fmtDate(d.meta.time),
     question,
     category: d.meta.category,
     mbti,

@@ -77,7 +77,8 @@ export function Stage3DView({
   const [profileDialog, setProfileDialog] = useState<"edit" | "cast" | "daily" | null>(null);
   const blocked = overlayOpen || profileDialog !== null;
   const [question, setQuestion] = useState("");
-  const [category, setCategory] = useState<Category>("决策");
+  const [chosen, setChosen] = useState<Category | null>(null);
+  const category = chosen ?? detectCategory(question);
   const [method, setMethod] = useState<Method>("coin");
   const [reading, setReading] = useState<Reading | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -390,6 +391,7 @@ export function Stage3DView({
 
   function onReask() {
     if (question === DAILY_QUESTION) setQuestion("");
+    setChosen(null);
     activeReading.current = null;
     stageRef.current?.reset();
     setReading(null);
@@ -566,13 +568,13 @@ export function Stage3DView({
                 onChange={(e) => {
                   const v = e.target.value;
                   setQuestion(v);
-                  if (v.trim()) setCategory(detectCategory(v));
+                  if (!v.trim()) setChosen(null);
                 }}
               />
               <div className="s3-under">
                 <label className="s3-field">
                   领域
-                  <select value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+                  <select value={category} onChange={(e) => setChosen(e.target.value as Category)}>
                     {CATEGORIES.map((c) => (
                       <option value={c} key={c}>
                         {c}
@@ -709,7 +711,7 @@ export function Stage3DView({
                 >
                   <i>{g.label}</i>
                   <b>{g.gua.name}</b>
-                  <span>{g.pos}</span>
+                  <span>{g.still ? "六爻安静" : g.pos}</span>
                 </button>
               ))}
             </div>
@@ -735,12 +737,12 @@ export function Stage3DView({
               </ol>
             </details>
             <details className="s3-fold">
-              <summary>行动清单</summary>
-              <ol>
-                {reading.acts.map((a) => (
-                  <li key={a}>{a}</li>
+              <summary>卦象详解</summary>
+              {reading.sections
+                .find((section) => section.id === "iching")
+                ?.paras.map((text) => (
+                  <p key={text}>{text}</p>
                 ))}
-              </ol>
             </details>
             <div className="s3-ai">
               {ai.state === "done" && <p className="s3-ai-text">{ai.text}</p>}

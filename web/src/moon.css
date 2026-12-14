@@ -471,6 +471,7 @@
 .s3-acts,
 .s3-gua-detail,
 .s3-yiji > div,
+.s3-fold p,
 .s3-fold ol,
 .s3-fold summary {
   font-size: 14px;
@@ -489,6 +490,10 @@
 }
 .s3-guas button b {
   font-size: 16px;
+}
+.s3-fold p {
+  margin: 0 0 10px;
+  color: var(--dim);
 }
 .s3-fold summary {
   line-height: 44px;

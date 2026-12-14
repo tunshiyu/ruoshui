@@ -624,7 +624,7 @@ export function plaqueTexture(card: GuaCard): THREE.CanvasTexture {
   g.textBaseline = "middle";
   g.font = `36px ${FONT}`;
   g.fillStyle = "#e3c96b";
-  g.fillText(`${card.label} · ${card.pos}`, W / 2, 72);
+  g.fillText(`${card.label} · ${card.still ? "六爻安静" : card.pos}`, W / 2, 72);
 
   const name = [...card.gua.name];
   const size = name.length >= 4 ? 104 : 128;

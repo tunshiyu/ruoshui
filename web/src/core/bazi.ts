@@ -127,6 +127,7 @@ function dayGanzhiIndex(y: number, m: number, d: number): number {
 
 /* 近似节气表 [月, 日, 月支序(寅=2)] */
 const SOLAR_TERMS: Array<[number, number, number]> = [
+  [1, 6, 1],
   [2, 4, 2],
   [3, 6, 3],
   [4, 5, 4],
@@ -138,24 +139,15 @@ const SOLAR_TERMS: Array<[number, number, number]> = [
   [10, 8, 10],
   [11, 7, 11],
   [12, 7, 0],
-  [1, 6, 1],
 ];
 
-function monthBranchIndex(_y: number, m: number, d: number): number {
-  /* 返回当前月支 0=子...11=丑; 以近似节气换月 */
-  let cur: number | null = null;
-  const beforeXiaohan = m === 1 && d < 6;
-  if (beforeXiaohan) return 1; /* 小寒前仍在子月 */
+function monthBranchIndex(m: number, d: number): number {
+  // 表按公历升序排列。小寒前沿用上一年大雪开始的子月。
   for (let i = SOLAR_TERMS.length - 1; i >= 0; i--) {
-    const [tm, td, br] = SOLAR_TERMS[i];
-    if (tm === 1) continue;
-    if (m > tm || (m === tm && d >= td)) {
-      cur = br;
-      break;
-    }
+    const [tm, td, branch] = SOLAR_TERMS[i];
+    if (m > tm || (m === tm && d >= td)) return branch;
   }
-  if (cur === null) cur = 1; /* 1月小寒之后为丑月 */
-  return cur;
+  return 0;
 }
 
 /* 五虎遁: 年干 → 正月(寅月)天干起点 */
@@ -207,20 +199,15 @@ function starSign(m: number, d: number): string {
 function stemWuxing(idx: number): string {
   return ELEMENTS[Math.floor(idx / 2)];
 }
-function branchWuxing(idx: number): string {
-  if (idx === 2 || idx === 3) return "木";
-  if (idx === 4 || idx === 5) return "火";
-  if (idx === 8 || idx === 9) return "金";
-  if (idx === 10 || idx === 11) return "水";
-  return "土"; /* 辰戌丑未 */
-}
+// 与 BRANCHES 的子至亥逐位对应，辰、未、戌、丑属土。
+const BRANCH_ELEMENTS = "水土木木土火火土金金土水";
 
 /* 八字排盘(近似) */
 export function buildChart(birth: BirthInput): Chart {
   /* birth: {y, m, d, hour(0-23|12), minute, hourKnown, city} */
   const city = findCity(birth.city) || { name: "东经120参考点", lon: 120, tz: 8 };
   const hour = birth.hourKnown ? birth.hour : 12;
-  const minute = birth.minute || 0;
+  const minute = birth.hourKnown ? birth.minute : 0;
   const solarH = trueSolarHour(hour, minute, city.lon, city.tz);
   const hBranch = hourBranchFromSolar(solarH);
 
@@ -230,7 +217,7 @@ export function buildChart(birth: BirthInput): Chart {
   const yearGz = (((py - 4) % 60) + 60) % 60;
 
   const dayGz = dayGanzhiIndex(birth.y, birth.m, birth.d);
-  const mBranch = monthBranchIndex(birth.y, birth.m, birth.d);
+  const mBranch = monthBranchIndex(birth.m, birth.d);
   const mStem = monthStemIndex(yearGz % 10, mBranch);
   const hStem = hourStemIndex(dayGz % 10, hBranch);
 
@@ -244,7 +231,7 @@ export function buildChart(birth: BirthInput): Chart {
   const counts: Record<string, number> = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
   for (const k of Object.keys(pillars) as Array<keyof typeof pillars>) {
     counts[stemWuxing(pillars[k].stem)]++;
-    counts[branchWuxing(pillars[k].branch)]++;
+    counts[BRANCH_ELEMENTS[pillars[k].branch]]++;
   }
   const dayMaster = stemWuxing(pillars.day.stem);
   const genTo: Record<string, string> = { 木: "火", 火: "土", 土: "金", 金: "水", 水: "木" }; /* 我生 */
@@ -252,8 +239,6 @@ export function buildChart(birth: BirthInput): Chart {
   const keTo: Record<string, string> = { 木: "土", 土: "水", 水: "火", 火: "金", 金: "木" }; /* 我克 */
   const keFrom: Record<string, string> = { 木: "金", 金: "火", 火: "水", 水: "土", 土: "木" }; /* 克我 */
   const support = counts[dayMaster] + counts[genFrom[dayMaster]];
-  const drain = counts[genTo[dayMaster]] + counts[keFrom[dayMaster]] + counts[keTo[dayMaster]];
-  void drain;
   const strength = support / 8;
   let strengthLabel: string, favorable: string[];
   if (strength >= 0.62) {
@@ -284,6 +269,6 @@ export function buildChart(birth: BirthInput): Chart {
       hour: STEMS[pillars.hour.stem] + BRANCHES[pillars.hour.branch],
     },
     hourBranchName: BRANCHES[hBranch] + "时",
-    note: birth.hourKnown ? "" : "时辰未知按午时暂拟，仅作参考。",
+    note: birth.hourKnown ? "" : "出生时辰未知，按当地中午十二点估算。",
   };
 }

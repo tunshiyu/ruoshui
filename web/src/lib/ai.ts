@@ -241,7 +241,7 @@ export function buildBrief(
       日主五行: c.dayMaster,
       身强弱: c.strengthLabel,
       喜用五行: c.favorable.join("、"),
-      校正时辰: c.hourBranchName,
+      校正时辰: c.note ? `${c.hourBranchName}（出生时辰未知，暂估）` : c.hourBranchName,
       所在地: c.city.name,
     },
     人格类型: `${mb.code}（${mb.title}）：${mb.desc}；盲点：${mb.blind}`,

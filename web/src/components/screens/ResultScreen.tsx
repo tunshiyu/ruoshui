@@ -138,9 +138,9 @@ export function ResultScreen(props: Props) {
         <h2 id="res-question">{question}</h2>
         <div id="res-meta">
           <span>{d.meta.category}</span>
-          <span>{fmtDate(new Date())}</span>
+          <span>{fmtDate(d.meta.time)}</span>
           <span>{method === "coin" ? "铜钱摇卦" : "梅花时间卦"}</span>
-          <span>第{CN_NUM[Math.min(attempt - 1, 9)] || attempt}课</span>
+          <span>第{CN_NUM[attempt - 1] || attempt}课</span>
           <span>
             {profile.mbti} · {mb.title}
           </span>

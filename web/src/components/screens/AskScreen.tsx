@@ -15,16 +15,18 @@ const CATEGORIES: Category[] = ["事业", "感情", "财富", "学业", "决策"
 
 export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props) {
   const [question, setQuestion] = useState("");
-  const [category, setCategory] = useState<Category>("事业");
-  const [hint, setHint] = useState("输入问题时自动识别领域");
+  const [chosen, setChosen] = useState<Category | null>(null);
+  const category = chosen ?? detectCategory(question);
+  const hint = chosen
+    ? "已手动选择，清空问题后恢复自动识别"
+    : question.trim()
+      ? `按问题内容自动识别为「${category}」，可手动修改`
+      : "输入问题时自动识别领域";
   const [method, setMethod] = useState<Method>("coin");
 
   function onQuestionChange(v: string) {
     setQuestion(v);
-    if (!v.trim()) return;
-    const cat = detectCategory(v);
-    setCategory(cat);
-    setHint(`按问题内容自动识别为「${cat}」，可手动修改`);
+    if (!v.trim()) setChosen(null);
   }
 
   function submit() {
@@ -38,6 +40,7 @@ export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props
       return;
     }
     onCast({ question: q, category, method });
+    setChosen(null);
   }
 
   return (
@@ -67,7 +70,7 @@ export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props
               <select
                 id="category-select"
                 value={category}
-                onChange={(e) => setCategory(e.target.value as Category)}
+                onChange={(e) => setChosen(e.target.value as Category)}
               >
                 {CATEGORIES.map((c) => (
                   <option value={c} key={c}>

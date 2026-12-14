@@ -133,7 +133,6 @@ const CATEGORY_RULES: Array<{ key: Category; words: string[] }> = [
       "同事",
       "面试",
       "offer",
-      "Offer",
       "晋升",
       "副业",
       "裁员",
@@ -200,25 +199,21 @@ const CATEGORY_RULES: Array<{ key: Category; words: string[] }> = [
       "竞赛",
     ],
   },
-  { key: "决策", words: ["选择", "要不要", "该不该", "怎么办", "决定", "纠结", "迷茫", "平衡", "方向"] },
 ];
 
 export function detectCategory(question: string): Category {
-  const q = question.trim();
-  const scores = {} as Record<Category, number>;
-  for (const r of CATEGORY_RULES) {
-    let s = 0;
-    for (const w of r.words) {
-      if (q.includes(w)) s += w.length >= 2 ? 2 : 1;
+  // 「要不要」「怎么办」只表示问法，没有具体领域时才归到决策。
+  const q = question.trim().toLowerCase();
+  let best: Category = "决策";
+  let max = 0;
+  for (const { key, words } of CATEGORY_RULES) {
+    let score = 0;
+    for (const word of words) {
+      if (q.includes(word)) score += word.length >= 2 ? 2 : 1;
     }
-    scores[r.key] = s;
-  }
-  let best: Category = "决策",
-    max = 0;
-  for (const k of Object.keys(scores) as Category[]) {
-    if (scores[k] > max) {
-      max = scores[k];
-      best = k;
+    if (score > max) {
+      best = key;
+      max = score;
     }
   }
   return best;
@@ -395,11 +390,13 @@ export function localFuse(
   const chart = profile.chart;
   const mbti = profile.mbti || "ENTP";
   const mb = MBTI_PROFILES[mbti] || MBTI_PROFILES.ENTP;
-  const seedStr = [profile.key, question.trim(), category, method, attempt].join("|");
+  // 铜钱沿用逐次种子。时间卦的建议随卦象变化，同一时辰重看不重新抽取。
+  const timed = method === "time" ? timeCastLines(castHour, now) : null;
+  const seedStr = [profile.key, question.trim(), category, method, timed?.join("") ?? attempt].join("|");
   const rng = makeRng(seedStr);
 
   /* --- 起课 --- */
-  const lines = method === "coin" ? castCoins(rng) : timeCastLines(castHour, now);
+  const lines = timed ?? castCoins(rng);
   const cast = hexFromLines(lines);
   const ben = HEXAGRAMS[cast.ben];
   const bian = HEXAGRAMS[cast.bian];
@@ -446,7 +443,7 @@ export function localFuse(
   }
   chain.push({
     tag: "命",
-    text: `八字日主「${chart.dayMaster}」${chart.strengthLabel}；本卦五行取「${guaWuxing.join("·")}」，${wuxHits >= 2 ? "双卦皆合喜用" : wuxHits === 1 ? "一卦合喜用" : "未落喜用"}；${chart.city.name}真太阳时折为${chart.hourBranchName}。`,
+    text: `八字日主「${chart.dayMaster}」${chart.strengthLabel}；本卦五行取「${guaWuxing.join("·")}」，${wuxHits >= 2 ? "双卦皆合喜用" : wuxHits === 1 ? "一卦合喜用" : "未落喜用"}；${chart.city.name}真太阳时折为${chart.hourBranchName}。${chart.note}`,
   });
   chain.push({
     tag: "性",
@@ -499,7 +496,9 @@ export function localFuse(
   /* --- 行动清单 --- */
   const acts: string[] = [];
   acts.push(ben.adv);
-  acts.push(hasMove ? bian.adv : hu.adv);
+  // 静卦中本卦与互卦可能相同，保留三条不同的行动。
+  const next = hasMove ? bian.adv : hu.adv;
+  acts.push(next === ben.adv ? "给当前做法定一个复盘日期，届时再看哪些条件有了变化。" : next);
   acts.push(mb.extraActs[Math.floor(rng() * mb.extraActs.length)]);
 
   /* --- 三卦展示数据 --- */
