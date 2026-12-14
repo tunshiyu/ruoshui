@@ -119,7 +119,7 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
           <div>
             <b>AI 联网引擎 · 智谱 GLM-5.3-flashX</b>
             <span>
-              起卦后，点击「AI 深度解读」即可生成总断、卦象、人格与行动建议。内置 3
+              起卦后，点击「AI 深度解读」结合所问、取舍与卦象生成行动建议。内置 3
               次体验额度，用尽后可填写自己的 API Key。
             </span>
           </div>
@@ -163,7 +163,7 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
           </div>
         </div>
         <div className="set-note">
-          点击「AI 深度解读」时，问题原文、卦象与命盘摘要（含性别、城市、四柱及
+          点击「AI 深度解读」时，所问、补充信息、卦象与命盘摘要（含性别、城市、四柱及
           MBTI）会经所设代理发送给智谱。请勿在问题中填写敏感信息。
         </div>
         <div className="set-note">

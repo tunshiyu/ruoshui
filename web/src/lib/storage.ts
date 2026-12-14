@@ -1,6 +1,6 @@
 /* 本地存储：档案、起课次数、占卜档案（v2 完整存档） */
 import { MBTI_ORDER } from "../core/data/mbti";
-import type { BirthInput, MbtiCode, Reading, Stance, Triad } from "../core/types";
+import type { BirthInput, InquiryContext, MbtiCode, Reading, Stance, Triad } from "../core/types";
 import { fmtDate } from "./util";
 
 const PROFILE_KEY = "xh_profile";
@@ -68,6 +68,7 @@ export interface ArchivedReading {
   id: number;
   time: string;
   question: string;
+  context?: InquiryContext;
   category: string;
   mbti?: string;
   method?: string;
@@ -140,6 +141,7 @@ export function archiveOf(r: PersistableResult, question: string, mbti: MbtiCode
     id: Date.now(),
     time: fmtDate(d.meta.time),
     question,
+    context: d.guidance?.context,
     category: d.meta.category,
     mbti,
     method: d.meta.method,

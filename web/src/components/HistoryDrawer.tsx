@@ -4,6 +4,7 @@ import type { Reading, Stance, Triad } from "../core/types";
 import type { ArchivedReading } from "../lib/storage";
 import { archiveVerdict, deleteHistoryEntry, readHistory } from "../lib/storage";
 import { useEscape } from "../lib/useEscape";
+import { InquirySummary } from "./InquiryPanel";
 import { Acts, ChainList, GuaSummary, HexFigure, VerdictBlock } from "./reading";
 
 const ENGINE_LABEL: Record<string, string> = {
@@ -145,6 +146,7 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
               </button>
             </div>
             <h3 className="hd-q">{detail.question}</h3>
+            <InquirySummary context={detail.context} />
             {detail.v && detail.verdict && detail.guas ? (
               <DetailBody it={detail} />
             ) : (

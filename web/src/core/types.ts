@@ -135,6 +135,19 @@ export interface ReadingMeta {
   time: Date;
 }
 
+/** 用户确认的补充信息。与参与排卦的问题分开，旧卦档可缺省。 */
+export interface InquiryContext {
+  situation?: string;
+  priorities?: string[];
+  background?: string;
+}
+
+export interface Inquiry {
+  question: string;
+  category: Category;
+  context?: InquiryContext;
+}
+
 /** 一次完整推演的全部产物 */
 export interface Reading {
   cast: Cast;
@@ -152,6 +165,13 @@ export interface Reading {
   sections: Section[];
   acts: string[];
   meta: ReadingMeta;
+  guidance?: {
+    context: InquiryContext;
+    publicActs: string[];
+    line: string;
+    favor: string;
+    avoid: string;
+  };
 }
 
 /** 推演入参 */

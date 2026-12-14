@@ -176,8 +176,8 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
         <div className="profile-privacy" id="profile-privacy">
           <StageIcon name="lock" />
           <p>
-            <strong>命盘保存在本机浏览器。</strong>使用 AI 解读时，问题、卦象和命盘摘要（含性别、城市、四柱及
-            MBTI）会经代理发给智谱。
+            <strong>命盘保存在本机浏览器。</strong>使用 AI
+            解读时，问题、补充信息、卦象和命盘摘要（含性别、城市、四柱及 MBTI）会经代理发给智谱。
           </p>
         </div>
         <div className="form-foot">

@@ -111,6 +111,16 @@ describe("健康检查", () => {
 });
 
 describe("brief 校验", () => {
+  it("明心定问按六段解读，补充信息只作为用户材料", async () => {
+    const context = { 处境或心愿: "工作压力太大", 在意的事: ["生活平衡", "稳定性"], 补充说明: "希望有整块休息时间" };
+    const r = await post({ brief: { ...brief, 问事背景: context } });
+    assert.equal(r.status, 200);
+    const { messages, max_tokens } = JSON.parse(calls[0].opts.body);
+    assert.equal(max_tokens, 1200);
+    assert.match(messages[0].content, /【明心】【观象】【知己】【权衡】【行止】【留意】/);
+    assert.equal(messages[0].content.includes(context.补充说明), false);
+    assert.deepEqual(JSON.parse(messages[1].content).问事背景, context);
+  });
   it("字段超长被拒", async () => {
     const r = await post({ brief: { 所问: "问".repeat(120) } });
     assert.equal(r.status, 400);

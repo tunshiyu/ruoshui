@@ -232,6 +232,15 @@ export function buildBrief(
   const mb = MBTI_PROFILES[profile.mbti] || MBTI_PROFILES.ENTP;
   return {
     所问: question,
+    ...(d.guidance
+      ? {
+          问事背景: {
+            处境或心愿: d.guidance.context.situation,
+            在意的事: d.guidance.context.priorities,
+            补充说明: d.guidance.context.background,
+          },
+        }
+      : {}),
     领域: category,
     提问者: {
       性别: gender,

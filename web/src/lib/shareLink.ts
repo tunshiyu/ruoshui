@@ -74,7 +74,8 @@ export function shareLinkFor(d: Reading, question: string): string {
       b: g.bits.slice(),
       mv: [...g.moving],
     })),
-    a: d.acts.slice(0, 3),
+    // 公开链接不携带追问答案，也不使用由这些答案生成的行动建议。
+    a: (d.guidance?.publicActs ?? d.acts).slice(0, 3),
     d: d.meta.time.getTime(),
   };
   return `${SHARE_SITE}#r=${encodeSharePayload(payload)}`;

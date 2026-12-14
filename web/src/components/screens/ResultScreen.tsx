@@ -8,6 +8,7 @@ import type { ResultState } from "../../lib/result";
 import { engineTagText } from "../../lib/result";
 import { fmtDate } from "../../lib/util";
 import { AIReading } from "../AIReading";
+import { InquirySummary } from "../InquiryPanel";
 import { RebuttalSeat } from "../RebuttalSeat";
 import { Acts, ChainList, GuaCards, HexFigure, ResultBrief, Sections, TriadBlock } from "../reading";
 import type { UiProfile } from "./ProfileScreen";
@@ -69,6 +70,7 @@ export function ResultScreen(props: Props) {
           onSettings={props.onOpenSettings}
           onUseLocal={props.onUseLocal}
         />
+        <InquirySummary context={d.guidance?.context} />
       </ResultBrief>
 
       <div className="verdict-box paper-card">

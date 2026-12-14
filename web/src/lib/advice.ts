@@ -38,9 +38,9 @@ export function briefOfReading(d: Reading): ResultBrief {
   return {
     word: d.verdict.word,
     sub: d.verdict.sub,
-    line: d.verdict.line,
-    yi: favorText(d.meta.category),
-    ji: avoidText(d.meta.category),
+    line: d.guidance?.line ?? d.verdict.line,
+    yi: d.guidance?.favor ?? favorText(d.meta.category),
+    ji: d.guidance?.avoid ?? avoidText(d.meta.category),
     acts: d.acts.slice(0, 3),
   };
 }

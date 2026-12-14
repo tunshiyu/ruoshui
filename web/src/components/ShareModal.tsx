@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Reading } from "../core/types";
 import { buildShareData, drawShareCard, renderQrCanvas, SHARE_SITE } from "../lib/shareCard";
+import { shareLinkFor } from "../lib/shareLink";
 import { useEscape } from "../lib/useEscape";
 import { copyText } from "../lib/util";
 
@@ -9,15 +10,15 @@ interface Props {
   open: boolean;
   data: Reading | null;
   question: string;
-  /** 深链：二维码与复制链接都指向这一卦；缺省回首页 */
-  url?: string;
   onClose: () => void;
   toast: (msg: string) => void;
 }
 
-export function ShareModal({ open, data, question, url, onClose, toast }: Props) {
+export function ShareModal({ open, data, question, onClose, toast }: Props) {
   useEscape(open, onClose);
-  const shareUrl = url || SHARE_SITE;
+  const [include, setInclude] = useState(false);
+  const shown = include ? question : "心中一事";
+  const shareUrl = data && open ? shareLinkFor(data, shown) : SHARE_SITE;
   const [imgUrl, setImgUrl] = useState("");
   const [hint, setHint] = useState("");
   const [name, setName] = useState("");
@@ -41,11 +42,13 @@ export function ShareModal({ open, data, question, url, onClose, toast }: Props)
 
   useEffect(() => {
     if (!open || !data) return;
+    let cancelled = false;
     setHint("正在落笔成签……");
     setImgUrl("");
     const bump = window.setTimeout(() => {
-      const canvas = drawShareCard(buildShareData(data, question, shareUrl));
+      const canvas = drawShareCard(buildShareData(data, shown, shareUrl));
       canvas.toBlob((blob) => {
+        if (cancelled) return;
         if (!blob) {
           setHint("卦签生成失败，请关闭后重试");
           return;
@@ -65,13 +68,16 @@ export function ShareModal({ open, data, question, url, onClose, toast }: Props)
     }, 0);
 
     return () => {
+      cancelled = true;
+      blobRef.current = null;
       window.clearTimeout(bump);
     };
-  }, [open, data, question, shareUrl]);
+  }, [open, data, shown, shareUrl]);
 
   /* 关闭时释放 blob，避免内存泄漏 */
   useEffect(() => {
     if (open) return;
+    setInclude(false);
     if (urlRef.current) {
       URL.revokeObjectURL(urlRef.current);
       urlRef.current = "";
@@ -118,6 +124,19 @@ export function ShareModal({ open, data, question, url, onClose, toast }: Props)
     >
       <div className="modal-panel share-panel">
         <h3>卦签</h3>
+        <label className="inq-share">
+          <input
+            type="checkbox"
+            checked={include}
+            onChange={(e) => {
+              setImgUrl("");
+              blobRef.current = null;
+              setInclude(e.target.checked);
+            }}
+          />
+          在图片和链接中公开所问
+        </label>
+        <p className="inq-share-note">补充信息与个性化建议不随卦签分享</p>
         <div className="share-stage">
           {imgUrl ? (
             <img id="share-img" alt="卦签图" src={imgUrl} />
@@ -131,7 +150,7 @@ export function ShareModal({ open, data, question, url, onClose, toast }: Props)
         <div className="share-qr">
           <div className="share-qr-canvas" ref={qrRef} />
           <div className="share-qr-txt">
-            <b>{url ? "手机扫码，回看这一卦" : "手机扫码，直接打开本站"}</b>
+            <b>{data ? "手机扫码，回看这一卦" : "手机扫码，直接打开本站"}</b>
             <span>
               {shareUrl
                 .replace(/^https?:\/\//, "")
@@ -148,11 +167,11 @@ export function ShareModal({ open, data, question, url, onClose, toast }: Props)
             关闭
           </button>
           {canShare && (
-            <button className="btn-plain" type="button" onClick={share}>
+            <button className="btn-plain" type="button" disabled={!imgUrl} onClick={share}>
               发送给朋友
             </button>
           )}
-          <button className="btn-ink" type="button" onClick={download}>
+          <button className="btn-ink" type="button" disabled={!imgUrl} onClick={download}>
             保存图片
           </button>
         </div>

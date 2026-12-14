@@ -1,22 +1,21 @@
 /* 贰 · 设问：一事一问，问题越具体推理越清晰 */
 import { useState } from "react";
-import { detectCategory } from "../../core/engine";
-import type { Category, Method } from "../../core/types";
+import { categories as CATEGORIES } from "../../core/inquiry";
+import type { Category, Inquiry, Method } from "../../core/types";
+import { IdeasButton, InquiryPanel, useInquiry } from "../InquiryPanel";
 
 interface Props {
   active: boolean;
+  blocked: boolean;
   brief: string;
   onEditProfile: () => void;
-  onCast: (q: { question: string; category: Category; method: Method }) => void;
+  onCast: (q: Inquiry & { method: Method }) => void;
   toast: (msg: string) => void;
 }
 
-const CATEGORIES: Category[] = ["事业", "感情", "财富", "学业", "决策"];
-
-export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props) {
-  const [question, setQuestion] = useState("");
-  const [chosen, setChosen] = useState<Category | null>(null);
-  const category = chosen ?? detectCategory(question);
+export function AskScreen({ active, blocked, brief, onEditProfile, onCast, toast }: Props) {
+  const inquiry = useInquiry();
+  const { question, chosen, setChosen, category } = inquiry;
   const hint = chosen
     ? "已手动选择，清空问题后恢复自动识别"
     : question.trim()
@@ -24,24 +23,23 @@ export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props
       : "输入问题时自动识别领域";
   const [method, setMethod] = useState<Method>("coin");
 
-  function onQuestionChange(v: string) {
-    setQuestion(v);
-    if (!v.trim()) setChosen(null);
+  function confirm(q: Inquiry) {
+    onCast({ ...q, method });
+    inquiry.setMode(null);
+    inquiry.update("");
+  }
+  function submit() {
+    if (blocked) return;
+    if (!question.trim()) return toast("先写下心中所问，或点「看看灵感」");
+    inquiry.begin(confirm);
   }
 
-  function submit() {
-    const q = question.trim();
-    if (q.length < 4) {
-      toast("问题太短了，具体一点，命运才好作答");
-      return;
-    }
-    if (q.length > 60) {
-      toast("问题请控制在60字以内");
-      return;
-    }
-    onCast({ question: q, category, method });
-    setChosen(null);
-  }
+  if (active && inquiry.mode)
+    return (
+      <section className="screen active" id="screen-ask">
+        <InquiryPanel blocked={blocked} model={inquiry} onConfirm={confirm} />
+      </section>
+    );
 
   return (
     <section className={`screen${active ? " active" : ""}`} id="screen-ask">
@@ -59,11 +57,15 @@ export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props
         <div className="paper-card ask-paper">
           <textarea
             id="question-input"
-            maxLength={60}
+            maxLength={200}
             placeholder="例如：三个月内我该不该接受那个新项目的机会？"
             value={question}
-            onChange={(e) => onQuestionChange(e.target.value)}
+            onChange={(e) => inquiry.update(e.target.value)}
           />
+          <div className="inq-tools">
+            <IdeasButton model={inquiry} />
+            <span>{question.length} / 200</span>
+          </div>
           <div className="ask-row">
             <div className="field">
               <label htmlFor="category-select">问题所属</label>
@@ -111,7 +113,7 @@ export function AskScreen({ active, brief, onEditProfile, onCast, toast }: Props
           </div>
           <div className="ask-foot">
             <button className="btn-primary" id="btn-cast" type="button" onClick={submit}>
-              焚香起课
+              {inquiry.guide ? "明心定问" : "焚香起课"}
             </button>
           </div>
         </div>

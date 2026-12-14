@@ -47,7 +47,19 @@ export function AIReading({
               {ms ? ` · ${(ms / 1000).toFixed(1)}s` : ""}
             </small>
           </summary>
-          <p className="ai-content">{text}</p>
+          <div className="ai-content">
+            {text.split(/(?=【(?:明心|观象|知己|权衡|行止|留意|总断|卦象|人格|行动)】)/).map((part) => {
+              const match = /^【([^】]{1,4})】\s*([\s\S]*)$/.exec(part.trim());
+              return match ? (
+                <p key={part}>
+                  <b>{match[1]}</b>
+                  {match[2]}
+                </p>
+              ) : (
+                part
+              );
+            })}
+          </div>
         </details>
       ) : (
         <>
@@ -62,6 +74,9 @@ export function AIReading({
             <small>{pending ? "正在解读卦象与命盘" : hint}</small>
             {!pending && <StageIcon name="arrow" />}
           </button>
+          {ready.ok && !pending && (
+            <p className="inq-ai-notice">点击后将发送所问、补充信息、卦象和命盘摘要</p>
+          )}
           {error && !pending && (
             <div className="ai-reason">
               {error}。本地解读仍可查看。

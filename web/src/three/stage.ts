@@ -227,6 +227,10 @@ export class Stage3D {
     this.setPhase("idle");
   }
 
+  answerRipple() {
+    if (!this.reduced && this.phase === "idle") this.water.addRipple(0, 1, 0.16, this.time);
+  }
+
   preview(time: boolean, focus: boolean, blocked: boolean) {
     if (blocked !== this.blocked || this.focused !== focus) this.mobile?.resetWindow();
     this.blocked = blocked;

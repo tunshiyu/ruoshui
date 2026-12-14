@@ -1,8 +1,9 @@
 /* 三维象数台：Three.js 舞台 + 国风 HUD。算法与文案全部复用现有引擎。 */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BRANCHES, hourBranchFromSolar } from "../core/bazi";
-import { detectCategory, fnv1a, localFuse } from "../core/engine";
-import type { Category, Method, Reading } from "../core/types";
+import { fnv1a, localFuse } from "../core/engine";
+import { categories as CATEGORIES, withInquiry } from "../core/inquiry";
+import type { Category, Inquiry, InquiryContext, Method, Reading } from "../core/types";
 import { avoidText, favorText } from "../lib/advice";
 import { type AiConfig, AiError, type AiQuota, aiInterpret, aiReady, buildBrief } from "../lib/ai";
 import { sound } from "../lib/audio";
@@ -21,6 +22,7 @@ import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination"
 import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
 import { type Phase, Stage3D } from "../three/stage";
 import { AIReading } from "./AIReading";
+import { IdeasButton, InquiryPanel, InquirySummary, useInquiry } from "./InquiryPanel";
 import { MusicPlayer } from "./MusicPlayer";
 import { ProfileModal } from "./ProfileModal";
 import { SoundToggle } from "./SoundToggle";
@@ -41,8 +43,6 @@ interface Props {
   onShare: (data: Reading, question: string) => void;
   toast: (msg: string) => void;
 }
-
-const CATEGORIES: Category[] = ["事业", "感情", "财富", "学业", "决策"];
 
 const DAILY_QUESTION = "今日一卦：今天最需要注意什么？";
 
@@ -77,9 +77,9 @@ export function Stage3DView({
 
   const [profileDialog, setProfileDialog] = useState<"edit" | "cast" | "daily" | null>(null);
   const blocked = overlayOpen || profileDialog !== null;
-  const [question, setQuestion] = useState("");
-  const [chosen, setChosen] = useState<Category | null>(null);
-  const category = chosen ?? detectCategory(question);
+  const inquiry = useInquiry();
+  const { question, update: setQuestion, category, setChosen, mode } = inquiry;
+  const pendingQuestion = useRef<Inquiry | null>(null);
   const [method, setMethod] = useState<Method>("coin");
   const [reading, setReading] = useState<Reading | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -278,7 +278,11 @@ export function Stage3DView({
     const viewport = window.visualViewport;
     let keyboard = false;
     const fitViewport = () => {
-      if (viewport && viewport.height < window.innerHeight * 0.78 && wrap.querySelector("textarea:focus")) {
+      if (
+        viewport &&
+        viewport.height < window.innerHeight * 0.78 &&
+        wrap.querySelector("textarea:focus, .inq input:focus")
+      ) {
         keyboard = true;
         setSheet("full");
       } else if (keyboard && viewport && viewport.height >= window.innerHeight * 0.9) {
@@ -303,8 +307,8 @@ export function Stage3DView({
   }, [ready, phase]);
 
   useEffect(() => {
-    if (ready) stageRef.current?.preview(method === "time", focused && phase === "idle", blocked);
-  }, [method, focused, ready, phase, blocked]);
+    if (ready) stageRef.current?.preview(method === "time", (focused || !!mode) && phase === "idle", blocked);
+  }, [method, focused, ready, phase, blocked, mode]);
 
   const timeMethod = reading?.meta.method === "time";
   useEffect(() => {
@@ -329,16 +333,19 @@ export function Stage3DView({
   }, [phase, timeMethod, blocked]);
 
   // 所有入口都必须携带本人已确认的命盘，确认前不消耗次数、不生成卦象。
-  function cast(person: UiProfile | null, q: string, cat: Category, m: Method) {
+  function cast(person: UiProfile | null, q: string, cat: Category, m: Method, context?: InquiryContext) {
     const stage = stageRef.current;
     if (!stage || stage.currentPhase === "casting" || stage.currentPhase === "revealing") return;
     if (!person) {
+      pendingQuestion.current = { question: q, category: cat, context };
       setProfileDialog(q === DAILY_QUESTION ? "daily" : "cast");
       return;
     }
     const hkey = fnv1a(`${person.key}|${q}|${cat}`).toString(36);
     const attempt = nextAttempt(hkey);
-    const data = localFuse(person, q, cat, m, attempt, new Date());
+    const data = withInquiry(localFuse(person, q, cat, m, attempt, new Date()), context);
+    inquiry.setMode(null);
+    pendingQuestion.current = null;
     const item = archiveOf({ data, engine: "local", aiText: "", fallbackReason: "" }, q, person.mbti);
     pending.current = item;
     setQuestion(q);
@@ -350,22 +357,20 @@ export function Stage3DView({
     stage.setReading(data, q);
   }
 
+  function confirmInquiry(q: Inquiry) {
+    if (q.question === DAILY_QUESTION) return onDaily(profile);
+    cast(profile, q.question, q.category, method, q.context);
+  }
+
   function onCast() {
-    const q = question.trim();
-    if (!profile && q.length < 4) {
-      setProfileDialog("edit");
+    if (blocked) return;
+    if (!question.trim()) {
+      if (!profile) setProfileDialog("edit");
+      else toast("先写下心中所问，或点「看看灵感」");
       return;
     }
-    if (q.length < 4) {
-      toast("问题太短了，具体一点，命运才好作答");
-      return;
-    }
-    if (q.length > 60) {
-      toast("问题请控制在 60 字以内");
-      return;
-    }
-    if (q === DAILY_QUESTION) return onDaily(profile);
-    cast(profile, q, category, method);
+    if (question.trim() === DAILY_QUESTION) return onDaily(profile);
+    inquiry.begin(confirmInquiry);
   }
 
   function onDaily(person: UiProfile | null) {
@@ -385,16 +390,18 @@ export function Stage3DView({
     setProfileDialog(null);
     // 直接使用表单返回的命盘，避免读取上一帧的空档案。
     if (profileDialog === "daily") onDaily(person);
-    if (profileDialog === "cast") cast(person, question.trim(), category, method);
+    const q = pendingQuestion.current;
+    if (profileDialog === "cast" && q) cast(person, q.question, q.category, method, q.context);
   }
 
   function onAgain() {
     if (!reading || question === DAILY_QUESTION) return;
-    cast(profile, question.trim(), reading.meta.category, reading.meta.method);
+    cast(profile, question.trim(), reading.meta.category, reading.meta.method, reading.guidance?.context);
   }
 
   function onReask() {
-    if (question === DAILY_QUESTION) setQuestion("");
+    setQuestion("");
+    inquiry.setMode(null);
     setChosen(null);
     activeReading.current = null;
     stageRef.current?.reset();
@@ -526,94 +533,107 @@ export function Stage3DView({
         <section key="ask" ref={panelRef} className="s3-panel s3-ask">
           {handle}
           <div className="s3-sheet-content">
-            <div className="s3-ask-head">
-              <div className="s3-kicker">月映万象 · 水静心明</div>
-              <h1>
-                观其象而玩其辞
-                <span className="s3-stamp" aria-hidden="true">
-                  若水
-                </span>
-              </h1>
-              <p>一事一问，{method === "coin" ? "铜钱落水，六爻成象" : "按本地时辰取数，时辰内卦象相同"}</p>
-            </div>
-            <div className="s3-prompt">
-              <div className="s3-labels">
-                <label htmlFor="s3-question">心中所问</label>
-                <button
-                  className="s3-birth"
-                  type="button"
-                  onClick={() => setProfileDialog("edit")}
-                  title={brief}
-                >
-                  <StageIcon name="profile" />
-                  {profile ? "我的命盘 · 修改" : "填写个人命盘"}
-                  <span aria-hidden="true">›</span>
-                </button>
-              </div>
-              <textarea
-                id="s3-question"
-                value={question}
-                maxLength={60}
-                placeholder="例如，我该接受新的工作机会吗？"
-                onFocus={() => {
-                  setFocused(true);
-                }}
-                onBlur={() => {
-                  setFocused(false);
-                }}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setQuestion(v);
-                  if (!v.trim()) setChosen(null);
-                }}
+            {mode ? (
+              <InquiryPanel
+                model={inquiry}
+                blocked={blocked}
+                needProfile={!profile}
+                onConfirm={confirmInquiry}
+                onPulse={() => stageRef.current?.answerRipple()}
               />
-              <div className="s3-under">
-                <label className="s3-field">
-                  领域
-                  <select value={category} onChange={(e) => setChosen(e.target.value as Category)}>
-                    {CATEGORIES.map((c) => (
-                      <option value={c} key={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <span>{question.length} / 60</span>
-              </div>
-            </div>
-            <div className="s3-methods">
-              <button type="button" aria-pressed={method === "coin"} onClick={() => setMethod("coin")}>
-                <StageIcon name="coin" />
-                铜钱摇卦
-              </button>
-              <button type="button" aria-pressed={method === "time"} onClick={() => setMethod("time")}>
-                <StageIcon name="time" />
-                梅花时间卦
-              </button>
-            </div>
-            <button className="s3-primary s3-cta" type="button" disabled={!ready} onClick={onCast}>
-              {!ready
-                ? "水镜初启…"
-                : profile
-                  ? "入局起卦"
-                  : question.trim().length >= 4
-                    ? "立命盘后起卦"
-                    : "先立命盘"}
-              <StageIcon name="arrow" />
-            </button>
-            <button
-              className="s3-daily"
-              type="button"
-              onClick={() => onDaily(profile)}
-              disabled={!ready || dailyDone}
-            >
-              <StageIcon name="daily" />
-              {dailyDone ? "今日已起卦 · 明日再来" : "今日一卦"}
-            </button>
-            <p className="s3-note">
-              仅供娱乐，档案仅存本地。使用 AI 时，问题与命盘摘要经代理转发。
-              <span>原创设计 · 盆鱼宴杭州分宴</span>
-            </p>
+            ) : (
+              <>
+                <div className="s3-ask-head">
+                  <div className="s3-kicker">月映万象 · 水静心明</div>
+                  <h1>
+                    观其象而玩其辞
+                    <span className="s3-stamp" aria-hidden="true">
+                      若水
+                    </span>
+                  </h1>
+                  <p>
+                    一事一问，{method === "coin" ? "铜钱落水，六爻成象" : "按本地时辰取数，时辰内卦象相同"}
+                  </p>
+                </div>
+                <div className="s3-prompt">
+                  <div className="s3-labels">
+                    <label htmlFor="s3-question">心中所问</label>
+                    <button
+                      className="s3-birth"
+                      type="button"
+                      onClick={() => setProfileDialog("edit")}
+                      title={brief}
+                    >
+                      <StageIcon name="profile" />
+                      {profile ? "我的命盘 · 修改" : "填写个人命盘"}
+                      <span aria-hidden="true">›</span>
+                    </button>
+                  </div>
+                  <textarea
+                    id="s3-question"
+                    value={question}
+                    maxLength={200}
+                    placeholder="例如，我该接受新的工作机会吗？"
+                    onFocus={() => {
+                      setFocused(true);
+                    }}
+                    onBlur={() => {
+                      setFocused(false);
+                    }}
+                    onChange={(e) => setQuestion(e.target.value)}
+                  />
+                  <div className="s3-under">
+                    <label className="s3-field">
+                      领域
+                      <select value={category} onChange={(e) => setChosen(e.target.value as Category)}>
+                        {CATEGORIES.map((c) => (
+                          <option value={c} key={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <IdeasButton model={inquiry} />
+                    <span>{question.length} / 200</span>
+                  </div>
+                </div>
+                <div className="s3-methods">
+                  <button type="button" aria-pressed={method === "coin"} onClick={() => setMethod("coin")}>
+                    <StageIcon name="coin" />
+                    铜钱摇卦
+                  </button>
+                  <button type="button" aria-pressed={method === "time"} onClick={() => setMethod("time")}>
+                    <StageIcon name="time" />
+                    梅花时间卦
+                  </button>
+                </div>
+                <button className="s3-primary s3-cta" type="button" disabled={!ready} onClick={onCast}>
+                  {!ready
+                    ? "水镜初启…"
+                    : inquiry.guide && question.trim() !== DAILY_QUESTION
+                      ? "明心定问"
+                      : profile
+                        ? "入局起卦"
+                        : question.trim().length > 0
+                          ? "立命盘后起卦"
+                          : "先立命盘"}
+                  <StageIcon name="arrow" />
+                </button>
+                <button
+                  className="s3-daily"
+                  type="button"
+                  onClick={() => onDaily(profile)}
+                  disabled={!ready || dailyDone}
+                >
+                  <StageIcon name="daily" />
+                  {dailyDone ? "今日已起卦 · 明日再来" : "今日一卦"}
+                </button>
+                <p className="s3-note">
+                  仅供娱乐。主动使用 AI 时发送所问、补充信息与命盘摘要。
+                  <span>原创设计 · 盆鱼宴杭州分宴</span>
+                </p>
+              </>
+            )}
           </div>
         </section>
       )}
@@ -675,7 +695,7 @@ export function Stage3DView({
               <b>{reading.verdict.word}</b>
               <span>{reading.verdict.sub}</span>
             </div>
-            <p className="s3-line">{reading.verdict.line}</p>
+            <p className="s3-line">{reading.guidance?.line ?? reading.verdict.line}</p>
             <AIReading
               cfg={cfg}
               quota={quota}
@@ -685,6 +705,7 @@ export function Stage3DView({
               onGenerate={askAI}
               onSettings={onOpenSettings}
             />
+            <InquirySummary context={reading.guidance?.context} />
             <div className="s3-triad">
               <span>势 · {reading.tide.val}</span>
               <span>机 · {reading.moment.val}</span>
@@ -693,11 +714,11 @@ export function Stage3DView({
             <div className="s3-yiji">
               <div>
                 <i>宜</i>
-                <span>{favorText(reading.meta.category)}</span>
+                <span>{reading.guidance?.favor ?? favorText(reading.meta.category)}</span>
               </div>
               <div>
                 <i>忌</i>
-                <span>{avoidText(reading.meta.category)}</span>
+                <span>{reading.guidance?.avoid ?? avoidText(reading.meta.category)}</span>
               </div>
             </div>
             <div className="s3-acts-head">先 做 三 件 事</div>

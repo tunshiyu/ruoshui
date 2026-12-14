@@ -14,7 +14,8 @@ import { RitualScreen } from "./components/screens/RitualScreen";
 import { buildChart } from "./core/bazi";
 import { MBTI_PROFILES } from "./core/data/mbti";
 import { fnv1a, localFuse } from "./core/engine";
-import type { Category, Method, Reading } from "./core/types";
+import { withInquiry } from "./core/inquiry";
+import type { Category, Inquiry, Method, Reading } from "./core/types";
 import type { AiConfig, AiQuota } from "./lib/ai";
 import {
   aiInterpret,
@@ -30,7 +31,7 @@ import { installPlayerAutostart, player } from "./lib/player";
 import { buildReportText } from "./lib/report";
 import type { ResultState } from "./lib/result";
 import { engineButtonLabel } from "./lib/result";
-import { parseShareHash, type SharePayload, shareLinkFor } from "./lib/shareLink";
+import { parseShareHash, type SharePayload } from "./lib/shareLink";
 import type { ArchivedReading } from "./lib/storage";
 import {
   archiveOf,
@@ -199,7 +200,7 @@ export default function App() {
     setScreen("ask");
   }
 
-  function onCast(q: { question: string; category: Category; method: Method }) {
+  function onCast(q: Inquiry & { method: Method }) {
     if (!profile) {
       setScreen("profile");
       return;
@@ -207,7 +208,10 @@ export default function App() {
     // 同一次提交直接使用表单快照，避免读到 React 上次渲染的设问和起卦方式。
     const hkey = fnv1a(`${profile.key}|${q.question}|${q.category}`).toString(36);
     const attemptNo = nextAttempt(hkey);
-    const data = localFuse(profile, q.question, q.category, q.method, attemptNo, new Date());
+    const data = withInquiry(
+      localFuse(profile, q.question, q.category, q.method, attemptNo, new Date()),
+      q.context,
+    );
     setQuestion(q.question);
     setCategory(q.category);
     setMethod(q.method);
@@ -231,7 +235,7 @@ export default function App() {
   }
 
   function onAgain() {
-    onCast({ question, category, method });
+    onCast({ question, category, method, context: result?.data.guidance?.context });
   }
 
   async function onCopy() {
@@ -345,7 +349,6 @@ export default function App() {
           open={!!share3d}
           data={share3d?.data ?? null}
           question={share3d?.question ?? ""}
-          url={share3d ? shareLinkFor(share3d.data, share3d.question) : undefined}
           onClose={() => setShare3d(null)}
           toast={toast}
         />
@@ -395,6 +398,7 @@ export default function App() {
         />
         <AskScreen
           active={screen === "ask"}
+          blocked={historyOpen || settingsOpen || shareOpen}
           brief={brief}
           onEditProfile={() => setScreen("profile")}
           onCast={onCast}
@@ -439,7 +443,6 @@ export default function App() {
         open={shareOpen}
         data={result?.data ?? null}
         question={question}
-        url={result ? shareLinkFor(result.data, question) : undefined}
         onClose={() => setShareOpen(false)}
         toast={toast}
       />
