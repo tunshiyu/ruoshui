@@ -1,5 +1,5 @@
 import type { Phase } from "./stage";
-import { clamp, TAU } from "./util";
+import { clamp, lerp, smooth, TAU } from "./util";
 
 export type Sheet = "peek" | "half" | "full";
 export interface StageLayout {
@@ -24,7 +24,10 @@ export function composition(
   const width = w - left - right;
   const reveal = phase === "result" || phase === "revealing";
   const scale = Math.min(height, width / (phase === "casting" ? 0.87 : 1.05));
+  // 镜头到特写铜钱约 10.5 个单位，三枚并排约 4.6 个单位宽。
+  const closeupScale = Math.min(2.05, (10.5 * 0.7 * width * 0.88) / (scale * 4.6));
   return {
+    closeupScale,
     x: (left - right) / 2,
     y: (top - bottom) / 2 + (phase === "idle" ? height * 0.025 : 0),
     fov: (2 * Math.atan((h * (reveal ? 0.389 : phase === "casting" ? 0.35 : 0.39)) / scale) * 360) / TAU,
@@ -56,6 +59,24 @@ export function flight(k: number, index: number, face: boolean, turns: number) {
   };
 }
 
+// 落水、回弹全结束后才亮面。末爻留出更长的停顿，再收拢成卦。
+export const tossTiming = { flight: 0.72, stagger: 0.04, show: 0.64, finale: 0.98 };
+export function closeup(index: number, face: boolean, seconds: number, duration: number, size: number) {
+  const rise = smooth(seconds / 0.23);
+  const fade = smooth((seconds - duration + 0.17) / 0.17);
+  const focus = rise * (1 - fade);
+  const landing = flight(1, index, face, 0);
+  return {
+    focus,
+    scale: lerp(1, size, rise) * (1 - fade),
+    x: lerp(landing.x, (index - 1) * 1.58 * size, rise) * (1 - fade),
+    y: lerp(landing.y, 2.48 - 0.13 * Math.abs(index - 1), focus),
+    z: lerp(landing.z, index === 1 ? 2.68 : 2.28, focus),
+    spin: landing.spin + 1.25 * focus,
+    tilt: (index - 1) * 0.08 * focus,
+  };
+}
+
 export function sheetAfterDrag(current: Sheet, dy: number): Sheet {
   const steps: Sheet[] = ["peek", "half", "full"];
   if (Math.abs(dy) < 24) return current === "full" ? "half" : current === "half" ? "peek" : "half";
@@ -79,7 +100,7 @@ export function acceptSpace(e: KeyboardEvent, blocked: boolean) {
     )
   );
 }
-export const delays = { coin: 180, time: 255 };
+export const delays = { coin: 115, time: 255 };
 // 每次仅允许一个触发源推进一爻，最后一爻持锁到落印结束。
 export class TossGate {
   private active = false;

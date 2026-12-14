@@ -869,7 +869,7 @@ main {
   /* 0.7s 正好转满三圈，落定动画接手时不会停在半转的背面 */
   animation: coinflip 0.7s ease infinite;
 }
-/* 落定：先虚位下落，再压出一下形变，最后归位 —— 三段共 220ms */
+/* 落定后保持放大，待爻线出现时复位 */
 .coin.landed {
   animation: coin-land 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -881,7 +881,13 @@ main {
     transform: translateY(1px) scaleY(1.02) scaleX(0.985);
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(0) scale(1.23);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin.spin,
+  .coin.landed {
+    animation: none;
   }
 }
 @keyframes coinflip {
@@ -1666,51 +1672,6 @@ main {
   margin-bottom: 24px;
 }
 
-#res-ai {
-  padding: 18px 24px;
-  margin: 0 0 26px;
-  background: rgba(201, 162, 39, 0.08);
-  border: 1px dashed var(--gold);
-  border-radius: 4px;
-  color: var(--gold-soft);
-  font-size: 13.5px;
-  line-height: 2;
-}
-#res-ai b {
-  display: block;
-  letter-spacing: 0.18em;
-  margin-bottom: 6px;
-  color: var(--gold-soft);
-}
-#res-ai p {
-  text-align: justify;
-  margin: 10px 0;
-  color: rgba(239, 229, 205, 0.85);
-}
-#res-ai .ai-wait {
-  animation: breathe 2.2s ease-in-out infinite;
-  color: rgba(239, 229, 205, 0.75);
-}
-#res-ai.pending {
-  border-color: rgba(201, 162, 39, 0.5);
-}
-#res-ai .btn-ghost {
-  margin-top: 8px;
-  border-color: var(--gold);
-  color: var(--gold-soft);
-}
-#res-ai .ai-quota {
-  display: inline-block;
-  margin-left: 10px;
-  padding: 1px 8px;
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  font-weight: normal;
-  color: var(--tan);
-  border: 1px solid rgba(138, 111, 60, 0.45);
-  border-radius: 2px;
-  vertical-align: 1px;
-}
 .engine-tag.ai {
   color: var(--gold-soft);
   border-color: var(--gold);
@@ -2663,25 +2624,6 @@ main {
   margin-right: 6px;
   color: var(--gold-soft);
 }
-.s3-ai {
-  margin-top: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-.s3-ai-text {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  color: rgba(239, 229, 205, 0.94);
-}
-.s3-ai-fail {
-  margin: 0;
-  font-size: 13px;
-  color: rgba(208, 122, 110, 0.95);
-}
 .s3-hover {
   position: absolute;
   top: 92px;
@@ -3391,11 +3333,6 @@ main {
   color: rgba(239, 229, 205, 0.42);
 }
 
-.s3-ai-pending {
-  margin: 0;
-  font-size: 13px;
-  color: var(--gold-soft);
-}
 .share-panel {
   overflow-y: auto;
 }

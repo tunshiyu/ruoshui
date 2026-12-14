@@ -119,9 +119,8 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
           <div>
             <b>AI 联网引擎 · 智谱 GLM-5.3-flashX</b>
             <span>
-              读取本次所成之卦与命盘，由 GLM
-              撰写四段融合断语（总断/卦象/人格/行动）。经自有转发函数调用，密钥只存在服务端；内置 3
-              次体验额度，用尽后可填写自己的 API Key；调用失败自动回落本地引擎。
+              起卦后，点击「AI 深度解读」即可生成总断、卦象、人格与行动建议。内置 3
+              次体验额度，用尽后可填写自己的 API Key。
             </span>
           </div>
         </label>
@@ -164,8 +163,8 @@ export function SettingsModal({ open, cfg, quota, onClose, onSave, onQuota, toas
           </div>
         </div>
         <div className="set-note">
-          隐私：启用 AI
-          时，问题原文与命盘摘要（八字、人格、城市）会经代理转发给模型服务商，仅用于本次断语，不落库；不启用则全部在本地计算。
+          点击「AI 深度解读」时，问题原文、卦象与命盘摘要（含性别、城市、四柱及
+          MBTI）会经所设代理发送给智谱。请勿在问题中填写敏感信息。
         </div>
         <div className="set-note">
           原创声明：推演算法、界面与文案均为原创设计 · 作者：盆鱼宴杭州分宴。民俗娱乐演绎，不构成决策依据。

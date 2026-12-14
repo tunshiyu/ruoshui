@@ -7,6 +7,7 @@ import type { Method, Reading } from "../../core/types";
 import { sound } from "../../lib/audio";
 import { player } from "../../lib/player";
 import { sleep, vibrate } from "../../lib/util";
+import { coinFaces } from "../../three/ritual";
 import { HexLine } from "../reading";
 
 interface Props {
@@ -20,6 +21,7 @@ export function RitualScreen({ data, method, onDone }: Props) {
   const [revealed, setRevealed] = useState<number[]>([]);
   const [coins, setCoins] = useState(false);
   const [spinning, setSpinning] = useState(false);
+  const [faces, setFaces] = useState<boolean[]>([]);
   const [landed, setLanded] = useState(false);
   const [meihua, setMeihua] = useState<string[] | null>(null);
   const doneRef = useRef(onDone);
@@ -51,15 +53,13 @@ export function RitualScreen({ data, method, onDone }: Props) {
           sound.play("coin");
           player.duckPulse();
           if (!(await wait(700))) return;
-          /* 落定：先落（220ms 形变），停一拍（40ms），再出爻线；
-           * 出线后留 300ms 让爻线生长走完（0.26s），再进下一掷 */
+          setFaces(coinFaces(data.cast.lines[round], Math.random));
           setSpinning(false);
           setLanded(true);
           sound.play("water");
           player.duckPulse();
-          if (!(await wait(220))) return;
+          if (!(await wait(round === 5 ? 810 : 480))) return;
           setLanded(false);
-          if (!(await wait(40))) return;
           setRevealed((prev) => [...prev, round]);
           vibrate(12);
           if (!(await wait(300))) return;
@@ -112,7 +112,7 @@ export function RitualScreen({ data, method, onDone }: Props) {
           {coins &&
             [0, 1, 2].map((k) => (
               <div className={spinning ? "coin spin" : landed ? "coin landed" : "coin"} key={k}>
-                <div className="coin-face">字</div>
+                <div className="coin-face">{spinning || faces[k] ? "字" : "花"}</div>
                 <div className="coin-back">花</div>
               </div>
             ))}

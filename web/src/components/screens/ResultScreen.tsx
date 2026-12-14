@@ -3,11 +3,11 @@ import { useEffect } from "react";
 import { MBTI_PROFILES } from "../../core/data/mbti";
 import type { Method, Reading } from "../../core/types";
 import type { AiConfig, AiQuota } from "../../lib/ai";
-import { aiModelLabel } from "../../lib/ai";
 import { sound } from "../../lib/audio";
 import type { ResultState } from "../../lib/result";
-import { engineTagText, quotaBadgeText } from "../../lib/result";
+import { engineTagText } from "../../lib/result";
 import { fmtDate } from "../../lib/util";
+import { AIReading } from "../AIReading";
 import { RebuttalSeat } from "../RebuttalSeat";
 import { Acts, ChainList, GuaCards, HexFigure, ResultBrief, Sections, TriadBlock } from "../reading";
 import type { UiProfile } from "./ProfileScreen";
@@ -30,97 +30,6 @@ interface Props {
 }
 
 const CN_NUM = "一二三四五六七八九十";
-
-function QuotaBadge({ cfg, quota }: { cfg: AiConfig; quota: AiQuota }) {
-  return <span className="ai-quota">{quotaBadgeText(cfg, quota).text}</span>;
-}
-
-function AIPanel({
-  result,
-  cfg,
-  quota,
-  onRetryAI,
-  onUseLocal,
-  onOpenSettings,
-}: Pick<Props, "result" | "cfg" | "quota" | "onRetryAI" | "onUseLocal" | "onOpenSettings">) {
-  const r = result;
-  if (r.engine === "local") return null;
-  const label = aiModelLabel(quota);
-  const pending = r.engine === "ai-pending";
-
-  return (
-    <div id="res-ai" className={pending ? "pending" : ""}>
-      <div id="res-ai-body">
-        {pending && (
-          <>
-            <b>
-              AI断语推演中
-              <QuotaBadge cfg={cfg} quota={quota} />
-            </b>
-            <div className="ai-wait">正在请 {label} 融合卦象、命盘与人格，稍候片刻……</div>
-          </>
-        )}
-
-        {r.engine === "ai" && (
-          <>
-            <b>
-              AI断语 · {label}
-              {r.ms ? ` · ${(r.ms / 1000).toFixed(1)}s` : ""}
-              <QuotaBadge cfg={cfg} quota={quota} />
-            </b>
-            {r.aiText
-              .split(/\n+/)
-              .map((s) => s.trim())
-              .filter(Boolean)
-              .map((p, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: 段落无 id
-                <p key={i}>{p}</p>
-              ))}
-          </>
-        )}
-
-        {r.engine === "quota" && (
-          <>
-            <b>内置体验额度已用完</b>
-            <p>
-              内置 AI 断语共 {quota.limit} 次，你已全部用完。可在「引擎」中填写自己的智谱 API Key 继续使用 AI
-              联网断语（经代理转发，不会暴露在页面里）；本地规则引擎的完整推演照常可用。
-            </p>
-            <button className="btn btn-ghost" type="button" onClick={onOpenSettings}>
-              填写我的 API Key
-            </button>
-          </>
-        )}
-
-        {r.engine === "noproxy" && (
-          <>
-            <b>AI 代理尚未配置</b>
-            <p>
-              本次由本地规则引擎推演。部署转发函数后，在「引擎」中填入代理地址即可启用 {label}
-              ；密钥保存在服务端，页面里不会出现。
-            </p>
-            <button className="btn btn-ghost" type="button" onClick={onOpenSettings}>
-              去配置代理
-            </button>
-          </>
-        )}
-
-        {r.engine === "local-fallback" && (
-          <>
-            <b>AI引擎回落本地</b>
-            <p>本次AI断语未能生成：{r.fallbackReason}。本地规则引擎的完整推演未受影响。</p>
-            <button className="btn btn-ghost" type="button" onClick={onRetryAI}>
-              重试AI断语
-            </button>
-            <button className="btn btn-ghost" type="button" onClick={onUseLocal}>
-              改用本地引擎
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export function ResultScreen(props: Props) {
   const { result: r, question, profile, method, attempt, cfg, quota } = props;
@@ -148,7 +57,19 @@ export function ResultScreen(props: Props) {
         </div>
       </div>
 
-      <ResultBrief d={d} />
+      <ResultBrief d={d}>
+        <AIReading
+          cfg={cfg}
+          quota={quota}
+          pending={r.engine === "ai-pending"}
+          text={r.aiText}
+          error={r.fallbackReason}
+          ms={r.ms}
+          onGenerate={props.onRetryAI}
+          onSettings={props.onOpenSettings}
+          onUseLocal={props.onUseLocal}
+        />
+      </ResultBrief>
 
       <div className="verdict-box paper-card">
         <div id="res-verdict">
@@ -183,15 +104,6 @@ export function ResultScreen(props: Props) {
           </ol>
         </div>
       </div>
-
-      <AIPanel
-        result={r}
-        cfg={cfg}
-        quota={quota}
-        onRetryAI={props.onRetryAI}
-        onUseLocal={props.onUseLocal}
-        onOpenSettings={props.onOpenSettings}
-      />
 
       <div className="res-foot">
         <button className="btn" type="button" onClick={props.onAgain}>

@@ -6,6 +6,7 @@ import { fnv1a } from "../../core/engine";
 import type { BirthInput, Chart, MbtiCode } from "../../core/types";
 import type { StoredProfile } from "../../lib/storage";
 import { pad2 } from "../../lib/util";
+import { StageIcon } from "../StageIcon";
 
 export interface UiProfile {
   birth: BirthInput;
@@ -83,7 +84,7 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
     <section className={`screen${active ? " active" : ""}`} id="screen-profile">
       <div className="screen-title">
         <h2>立命盘</h2>
-        <p>{initial ? "修改后，新卦将按更新的命盘推演。" : "起卦前请填写个人信息，命盘保存在本机。"}</p>
+        <p>{initial ? "修改后，新卦将按更新的命盘推演。" : "请填写出生信息与人格类型，用于排盘和解读。"}</p>
       </div>
       <div className="paper-card">
         <div className="form-grid">
@@ -172,8 +173,21 @@ export function ProfileScreen({ active, initial, brief, onConfirm, toast, confir
             <div className="field-note">用于真太阳时校正与随机种子</div>
           </div>
         </div>
+        <div className="profile-privacy" id="profile-privacy">
+          <StageIcon name="lock" />
+          <p>
+            <strong>命盘保存在本机浏览器。</strong>使用 AI 解读时，问题、卦象和命盘摘要（含性别、城市、四柱及
+            MBTI）会经代理发给智谱。
+          </p>
+        </div>
         <div className="form-foot">
-          <button className="btn-primary" id="btn-confirm-profile" type="button" onClick={submit}>
+          <button
+            className="btn-primary"
+            id="btn-confirm-profile"
+            aria-describedby="profile-privacy"
+            type="button"
+            onClick={submit}
+          >
             {confirmLabel || "确认档案 · 进入设问"}
           </button>
         </div>

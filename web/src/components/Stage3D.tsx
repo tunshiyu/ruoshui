@@ -4,7 +4,7 @@ import { BRANCHES, hourBranchFromSolar } from "../core/bazi";
 import { detectCategory, fnv1a, localFuse } from "../core/engine";
 import type { Category, Method, Reading } from "../core/types";
 import { avoidText, favorText } from "../lib/advice";
-import { type AiConfig, type AiQuota, aiInterpret, aiReady, buildBrief } from "../lib/ai";
+import { type AiConfig, AiError, type AiQuota, aiInterpret, aiReady, buildBrief } from "../lib/ai";
 import { sound } from "../lib/audio";
 import { player } from "../lib/player";
 import { buildReportText } from "../lib/report";
@@ -20,6 +20,7 @@ import { copyText } from "../lib/util";
 import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination";
 import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
 import { type Phase, Stage3D } from "../three/stage";
+import { AIReading } from "./AIReading";
 import { MusicPlayer } from "./MusicPlayer";
 import { ProfileModal } from "./ProfileModal";
 import { SoundToggle } from "./SoundToggle";
@@ -82,6 +83,7 @@ export function Stage3DView({
   const [method, setMethod] = useState<Method>("coin");
   const [reading, setReading] = useState<Reading | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [faceIndex, setFaceIndex] = useState(-1);
   const [lineIndex, setLineIndex] = useState(-1);
   const [hover, setHover] = useState<Pick | null>(null);
   const [selected, setSelected] = useState<GuaKey | null>(null);
@@ -223,7 +225,9 @@ export function Stage3DView({
               sound.play(event === "land" ? "water" : event);
               player.duckPulse();
             },
+            onFaces: setFaceIndex,
             onLine: (i) => {
+              setFaceIndex(-1);
               setLineIndex(i);
             },
             onHover: (p) => setHover(p),
@@ -415,18 +419,8 @@ export function Stage3DView({
   }
 
   async function askAI() {
-    if (!reading || !profile) return;
-    const ready = aiReady(cfg, quota);
-    if (!ready.ok) {
-      const reason =
-        ready.reason === "off"
-          ? "AI 引擎未开启"
-          : ready.reason === "quota"
-            ? "内置体验额度已用完"
-            : "未配置代理地址";
-      setAi({ state: "fail", text: "", reason });
-      return;
-    }
+    if (!reading || !profile || ai.state === "pending" || ai.state === "done") return;
+    if (!aiReady(cfg, quota).ok) return onOpenSettings();
     setAi({ state: "pending", text: "", reason: "" });
     try {
       const { text, quota: patch } = await aiInterpret(
@@ -443,6 +437,7 @@ export function Stage3DView({
       if (activeReading.current === reading) setAi({ state: "done", text, reason: "" });
       patchHistoryEngine(histId, { data: reading, engine: "ai", aiText: text, fallbackReason: "", histId });
     } catch (err) {
+      if (err instanceof AiError && err.code === "quota") onQuota({ remaining: 0 });
       if (activeReading.current === reading)
         setAi({ state: "fail", text: "", reason: err instanceof Error ? err.message : String(err) });
     }
@@ -464,6 +459,7 @@ export function Stage3DView({
   }, [reading, hover]);
 
   const selCard = reading?.guas.find((g) => g.key === selected) ?? null;
+  const faceValue = reading?.cast.lines[faceIndex];
   const linesDone = lineIndex + 1;
 
   if (glError) {
@@ -634,12 +630,14 @@ export function Stage3DView({
               />
             ))}
           </div>
-          <div className="s3-tip" aria-live="polite">
+          <div className="s3-tip" data-settled={!!faceValue} aria-live="polite">
             {phase === "revealing"
               ? "六爻已成 · 静观其象"
-              : timeMethod
-                ? `梅花时间卦 · ${BRANCHES[hourBranchFromSolar(reading.meta.time.getHours())]}时成象`
-                : `第 ${Math.min(linesDone + 1, 6)} 爻 · ${busy ? "铜钱落水，静候成爻" : auto ? "自动连掷中" : coarse ? "轻触水面掷钱" : "点击水面或按空格掷钱"}`}
+              : faceValue
+                ? `第 ${faceIndex + 1} 爻 · ${["三花", "一字两花", "两字一花", "三字"][faceValue - 6]} · ${lineKind(faceValue)}`
+                : timeMethod
+                  ? `梅花时间卦 · ${BRANCHES[hourBranchFromSolar(reading.meta.time.getHours())]}时成象`
+                  : `第 ${Math.min(linesDone + 1, 6)} 爻 · ${busy ? "铜钱落水，静候成爻" : auto ? "自动连掷中" : coarse ? "轻触水面掷钱" : "点击水面或按空格掷钱"}`}
           </div>
           {!timeMethod && phase === "casting" && (
             <div className="s3-row">
@@ -678,6 +676,15 @@ export function Stage3DView({
               <span>{reading.verdict.sub}</span>
             </div>
             <p className="s3-line">{reading.verdict.line}</p>
+            <AIReading
+              cfg={cfg}
+              quota={quota}
+              pending={ai.state === "pending"}
+              text={ai.text}
+              error={ai.reason}
+              onGenerate={askAI}
+              onSettings={onOpenSettings}
+            />
             <div className="s3-triad">
               <span>势 · {reading.tide.val}</span>
               <span>机 · {reading.moment.val}</span>
@@ -744,24 +751,9 @@ export function Stage3DView({
                   <p key={text}>{text}</p>
                 ))}
             </details>
-            <div className="s3-ai">
-              {ai.state === "done" && <p className="s3-ai-text">{ai.text}</p>}
-              {ai.state === "pending" && <p className="s3-ai-pending">AI 断语推演中，约需数秒……</p>}
-              {ai.state === "fail" && (
-                <p className="s3-ai-fail">AI 断语未生成：{ai.reason}。本地推演不受影响。</p>
-              )}
-              <button
-                className="s3-btn"
-                type="button"
-                onClick={() => void askAI()}
-                disabled={ai.state === "pending"}
-              >
-                {ai.state === "pending" ? "AI 推演中……" : "AI 断语"}
-              </button>
-            </div>
             <div className="s3-row s3-actions">
               <button
-                className="s3-primary"
+                className="s3-btn"
                 type="button"
                 onClick={onAgain}
                 disabled={question === DAILY_QUESTION}

@@ -170,6 +170,7 @@ export default function App() {
       } catch (err) {
         if (token !== tokenRef.current) return;
         const e = err as Error & { code?: string };
+        if (e.code === "quota") mergeQuota({ remaining: 0 });
         const next: ResultState = {
           ...res,
           engine: e.code === "quota" ? "quota" : "local-fallback",
@@ -217,15 +218,7 @@ export default function App() {
 
   function onRitualDone() {
     if (!ritual || !profile) return;
-    const ready = aiReady(cfg, quota);
-    const engine: ResultState["engine"] = ready.ok
-      ? "ai-pending"
-      : ready.reason === "quota"
-        ? "quota"
-        : ready.reason === "noproxy"
-          ? "noproxy"
-          : "local";
-    const base: ResultState = { data: ritual.data, engine, aiText: "", fallbackReason: "", ms: 0 };
+    const base: ResultState = { data: ritual.data, engine: "local", aiText: "", fallbackReason: "", ms: 0 };
 
     /* 先落档，AI 断语回来后再补写 */
     const item: ArchivedReading = archiveOf(base, question, profile.mbti);
@@ -235,7 +228,6 @@ export default function App() {
     setRitual(null);
     setResult(withId);
     setScreen("result");
-    if (withId.engine === "ai-pending") void fireAI(withId, ritual.token);
   }
 
   function onAgain() {
@@ -284,7 +276,7 @@ export default function App() {
   }
 
   function onRetryAI() {
-    if (!result) return;
+    if (!result || result.engine === "ai-pending" || result.engine === "ai") return;
     const next: ResultState = { ...result, engine: "ai-pending", fallbackReason: "" };
     setResult(next);
     void fireAI(next, tokenRef.current);

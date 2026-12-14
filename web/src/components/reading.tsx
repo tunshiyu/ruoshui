@@ -1,5 +1,5 @@
 /* 断曰展示组件：结果页与档案详情共用，保持与原 HTML 相同的结构与类名 */
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { TRIGRAMS } from "../core/data/hexagrams";
 import { trigramNameFromBits } from "../core/engine";
 import type { ChainStep, GuaCard, Reading, Section } from "../core/types";
@@ -90,7 +90,7 @@ export function HexFigure({ d }: { d: Reading }) {
 }
 
 /** 结果首屏摘要：判词、一句话、宜忌、先做三件事 */
-export function ResultBrief({ d }: { d: Reading }) {
+export function ResultBrief({ d, children }: { d: Reading; children?: ReactNode }) {
   const b = briefOfReading(d);
   return (
     <div className="result-brief paper-card">
@@ -99,6 +99,7 @@ export function ResultBrief({ d }: { d: Reading }) {
         <span>{b.sub}</span>
       </div>
       <p className="rb-line">{b.line}</p>
+      {children}
       <div className="rb-yiji">
         <div className="rb-yi">
           <i>宜</i>

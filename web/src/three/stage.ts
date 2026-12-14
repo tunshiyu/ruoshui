@@ -15,6 +15,7 @@ export interface StageEvents {
   onPhase?: (phase: Phase) => void;
   onCue?: (cue: "coin" | "land" | "seal") => void;
   onBusy?: (busy: boolean) => void;
+  onFaces?: (index: number) => void;
   onLine?: (index: number, total: number) => void;
   onHover?: (pick: Pick | null) => void;
   onSelect?: (key: GuaKey | null) => void;
@@ -198,7 +199,7 @@ export class Stage3D {
       this.opts.events.onBusy?.(true);
       if (this.method === "coin") this.opts.events.onCue?.("coin");
       try {
-        const index = await this.divination.toss();
+        const index = await this.divination.toss(this.opts.events.onFaces);
         if (this.disposed) return;
         if (index >= 0) this.opts.events.onLine?.(index, 6);
         if (this.divination.linesShown >= 6) {
@@ -244,6 +245,7 @@ export class Stage3D {
     const changed = width !== this.layout.width || height !== this.layout.height;
     this.layout = layout;
     this.view = composition(layout, this.phase);
+    this.divination.closeupScale = this.view.closeupScale;
     if (first || this.time === 0) {
       this.offset.set(this.view.x, this.view.y);
       this.camera.fov = this.view.fov;
@@ -292,6 +294,7 @@ export class Stage3D {
     if (this.phase === phase) return;
     this.phase = phase;
     this.view = composition(this.layout, phase);
+    this.divination.closeupScale = this.view.closeupScale;
     this.restore();
     this.canvas.style.cursor = phase === "casting" ? "pointer" : "grab";
     this.opts.events.onPhase?.(phase);

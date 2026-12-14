@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { acceptSpace, coinFaces, composition, flight, sheetAfterDrag, TossGate } from "../src/three/ritual";
+import {
+  acceptSpace,
+  closeup,
+  coinFaces,
+  composition,
+  flight,
+  sheetAfterDrag,
+  TossGate,
+  tossTiming,
+} from "../src/three/ritual";
 import { rng, Tweens } from "../src/three/util";
 
 describe("月夜水镜的镜头与动作", () => {
@@ -16,6 +25,32 @@ describe("月夜水镜的镜头与动作", () => {
         expect(flight(0.39, j, face, 3).y).toBeGreaterThan(3);
         expect(flight(0.89, j, face, 3).y).toBeGreaterThan(pose.y);
       });
+    }
+  });
+  it.each([360, 390, 430, 1366, 1920])("%i 像素下特写先亮面再收拢，字花与爻值不变", (width) => {
+    const height = width < 500 ? 844 : 768;
+    const { closeupScale, fov } = composition(
+      { width, height, panelHeight: 175, panelWidth: 0, stacked: width < 500 },
+      "casting",
+    );
+    const span = (2 * Math.tan((fov * Math.PI) / 360) * 10.5 * width) / height;
+    expect(closeupScale).toBeGreaterThan(1);
+    expect(tossTiming.finale).toBeGreaterThan(tossTiming.show);
+    for (const dur of [tossTiming.show, tossTiming.finale]) {
+      for (const value of [6, 7, 8, 9]) {
+        const faces = coinFaces(value, rng(67));
+        let sum = 0;
+        faces.forEach((face, i) => {
+          const at = (s: number) => closeup(i, face, s, dur, closeupScale);
+          expect(at(0).x).toBeCloseTo(flight(1, i, face, 3).x);
+          const pose = at(0.33);
+          expect(pose.scale).toBeCloseTo(closeupScale);
+          expect(Math.abs(pose.x) + 0.71 * pose.scale).toBeLessThan(span / 2);
+          sum += Math.sin(pose.spin) > 0 ? 3 : 2;
+          expect(at(dur).scale).toBeCloseTo(0);
+        });
+        expect(sum).toBe(value);
+      }
     }
   });
   it("快速连点与自动掷钱重合时只推进一次，揭卦结束后解锁", async () => {

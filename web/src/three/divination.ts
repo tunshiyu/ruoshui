@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import type { Reading } from "../core/types";
 import { createCoins, hourDial } from "./objects";
-import { coinFaces, flight } from "./ritual";
+import { closeup, coinFaces, flight, tossTiming } from "./ritual";
 import { plaqueTexture, scrollTexture, sealTexture, titleTexture } from "./textures";
 import {
   clamp,
@@ -182,6 +182,8 @@ export class Divination {
   private readonly px = { value: 1 };
   private readonly sparks: Sparks;
   private readonly barRoot = new THREE.Group();
+  private readonly barPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  private readonly barHit = new THREE.Vector3();
   private readonly coins = createCoins();
   private readonly clock = hourDial();
   private readonly dial = this.clock.mesh;
@@ -189,6 +191,7 @@ export class Divination {
   private blend = 0;
   private idle = true;
   private inFlight = false;
+  closeupScale = 1;
   private timeMode = false;
   private selected: GuaKey | null = null;
   private readonly accent = new THREE.PointLight("#ffd692", 0, 5);
@@ -446,11 +449,12 @@ export class Divination {
   /* ---------------- 演出 ---------------- */
 
   /** 掷第 n 爻：铜钱起落 → 落水 → 爻线由中心向两端画开 */
-  async toss(): Promise<number> {
+  async toss(onFaces?: (index: number) => void): Promise<number> {
     const reading = this.reading;
     if (!reading || this.shown >= 6) return -1;
     const i = this.shown;
-    if (reading.meta.method === "coin") await this.tossCoins(reading.cast.lines[i]);
+    if (reading.meta.method === "coin")
+      await this.tossCoins(reading.cast.lines[i], i === 5, () => onFaces?.(i));
     else {
       this.pulseRing(0.78, GOLD, 0.64);
       this.fx.ripple(0, 0, 0.34);
@@ -463,7 +467,7 @@ export class Divination {
     return i;
   }
 
-  private tossCoins(line: number): Promise<void> {
+  private tossCoins(line: number, last: boolean, onFaces: () => void): Promise<void> {
     this.inFlight = true;
     const faces = coinFaces(line, this.coinRng);
     let heard = false;
@@ -488,20 +492,39 @@ export class Divination {
       coin.visible = true;
       coin.scale.setScalar(1);
       animate(0);
-      this.tweens.add({ dur: 1, delay: i * 0.057, ease: (k) => k, update: animate });
       this.tweens.add({
-        dur: 0.17,
-        delay: 1.215,
-        update: (k) => {
-          coin.scale.setScalar(1 - 0.999 * k);
-          coin.position.y = 0.14 - 0.106 * k;
-        },
-        done: () => {
-          coin.visible = false;
-        },
+        dur: tossTiming.flight,
+        delay: i * tossTiming.stagger,
+        ease: (k) => k,
+        update: animate,
       });
     });
-    return this.tweens.wait(1.39);
+    const delay = tossTiming.flight + 2 * tossTiming.stagger;
+    const dur = last ? tossTiming.finale : tossTiming.show;
+    let announced = false;
+    this.tweens.add({
+      delay,
+      dur,
+      ease: (k) => k,
+      update: (k) => {
+        if (!announced) {
+          announced = true;
+          onFaces();
+        }
+        this.coins.forEach((coin, i) => {
+          const pose = closeup(i, faces[i], this.reduced ? 0.25 : k * dur, dur, this.closeupScale);
+          coin.position.set(pose.x, pose.y, pose.z);
+          coin.rotation.set(pose.spin, 0, pose.tilt);
+          coin.scale.setScalar(pose.scale);
+          if (i === 1) this.light = pose.focus * 0.55;
+        });
+      },
+      done: () => {
+        this.light = 0;
+        for (const coin of this.coins) coin.visible = false;
+      },
+    });
+    return this.tweens.wait(delay + dur);
   }
 
   private revealBar(i: number): void {
@@ -663,7 +686,13 @@ export class Divination {
     const objs = this.pickables.filter((p) => p.obj.visible).map((p) => p.obj);
     if (!objs.length) return null;
     const hit = raycaster.intersectObjects(objs, true)[0];
-    if (!hit) return null;
+    if (!hit) {
+      // 空隙也可点选，包括阴爻中央。以每爻的原始中心分界，避免悬停抬升导致跳行。
+      const point = raycaster.ray.intersectPlane(this.barPlane, this.barHit);
+      if (!point || Math.abs(point.x) > BAR_W / 2 + 0.16) return null;
+      const index = Math.round((point.y - BASE_Y) / PITCH);
+      return this.bars[index]?.shown ? { kind: "line", index } : null;
+    }
     let node: THREE.Object3D | null = hit.object;
     while (node) {
       const found = this.pickables.find((p) => p.obj === node);
@@ -704,7 +733,13 @@ export class Divination {
         );
       });
     }
-    this.accent.intensity = damp(this.accent.intensity, this.selected ? 6 : 0, 8, dt);
+    if (this.inFlight) this.accent.position.set(-0.7, 3.6, 4.4);
+    this.accent.intensity = damp(
+      this.accent.intensity,
+      this.selected ? 6 : this.inFlight ? this.light * 10 : 0,
+      10,
+      dt,
+    );
     this.sparks.update(dt);
 
     for (let i = 0; i < this.bars.length; i++) {

@@ -449,10 +449,23 @@ export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
   g.arc(half, half, half - 34, 0, TAU);
   g.stroke();
 
+  // 外圈连珠与方孔边框在落钱特写时形成细小的明暗起伏。
+  for (let i = 0; i < 64; i++) {
+    const a = (i * TAU) / 64;
+    const x = half + Math.sin(a) * 103;
+    const y = half + Math.cos(a) * 103;
+    for (const offset of [1.2, 0]) {
+      g.beginPath();
+      g.arc(x + offset, y + offset, 1.65, 0, TAU);
+      g.fillStyle = offset ? "#f6da94aa" : "#4b301bd9";
+      g.fill();
+    }
+  }
   /* 方孔 */
-  const hs = 26;
-  g.fillStyle = "#0c0a07";
-  g.fillRect(half - hs, half - hs, hs * 2, hs * 2);
+  const hs = 32;
+  g.strokeStyle = "#492e16";
+  g.lineWidth = 3;
+  g.strokeRect(half - hs, half - hs, hs * 2, hs * 2);
   g.strokeStyle = "rgba(255,228,160,0.7)";
   g.lineWidth = 3;
   g.strokeRect(half - hs - 2, half - hs - 2, hs * 2 + 4, hs * 2 + 4);
@@ -467,7 +480,7 @@ export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
       [half + 66, half],
       [half - 66, half],
     ];
-    g.font = `44px ${FONT}`;
+    g.font = `bold 44px ${FONT}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     chars.forEach((ch, i) => {
@@ -477,21 +490,32 @@ export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
       g.fillText(ch, pos[i][0], pos[i][1]);
     });
   } else {
-    /* 背：四瓣云纹 */
-    g.strokeStyle = ink;
-    g.lineWidth = 5;
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU + TAU / 8;
-      const x = half + Math.cos(a) * 62;
-      const y = half + Math.sin(a) * 62;
-      g.beginPath();
-      g.arc(x, y, 17, a - 2.2, a + 2.2);
-      g.stroke();
+    /* 背面以方孔为心，八瓣莲纹交错，内侧保留铜色。 */
+    for (const offset of [1.4, 0]) {
+      g.save();
+      g.translate(half + offset, half + offset);
+      g.strokeStyle = offset ? "#ffe3a2ce" : ink;
+      g.lineJoin = "round";
+      g.lineCap = "round";
+      for (let i = 0; i < 8; i++) {
+        const root = i % 2 ? 54 : 42;
+        g.lineWidth = 3.4;
+        g.beginPath();
+        for (const side of [-1, 1]) {
+          g.moveTo(0, -root);
+          g.bezierCurveTo(side * 27, -root - 9, side * 13, -74, 0, -88);
+        }
+        g.stroke();
+        g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(0, -root - 6);
+        g.quadraticCurveTo(-9, -66, 0, -76);
+        g.quadraticCurveTo(9, -66, 0, -root - 6);
+        g.stroke();
+        g.rotate(TAU / 8);
+      }
+      g.restore();
     }
-    g.lineWidth = 3;
-    g.beginPath();
-    g.arc(half, half, 52, 0, TAU);
-    g.stroke();
   }
 
   /* 磨损 */
