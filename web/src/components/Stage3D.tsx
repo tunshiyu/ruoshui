@@ -303,8 +303,8 @@ export function Stage3DView({
   }, [ready, phase]);
 
   useEffect(() => {
-    if (ready) stageRef.current?.preview(method === "time", focused && phase === "idle");
-  }, [method, focused, ready, phase]);
+    if (ready) stageRef.current?.preview(method === "time", focused && phase === "idle", blocked);
+  }, [method, focused, ready, phase, blocked]);
 
   const timeMethod = reading?.meta.method === "time";
   useEffect(() => {

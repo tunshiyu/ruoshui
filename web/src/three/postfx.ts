@@ -44,6 +44,7 @@ const GradeShader = {
       /* 月华：朝月轮方向做径向散射，只取高亮部分 */
       vec2 dir = uSun - vUv;
       float dist = length(dir);
+      if (uScatter > 0. && dist < .24) {
       vec3 acc = vec3(0.0);
       float w = 1.0;
       for (int i = 1; i <= TAPS; i++) {
@@ -55,6 +56,7 @@ const GradeShader = {
       }
       col += acc * uScatter * uSunVis * (1.-smoothstep(.02,.24,dist));
 
+      }
       /* 朱砂闪 */
       col += uFlash * vec3(0.5, 0.13, 0.09) * (0.4 + 0.6 * (1.-smoothstep(.1,.9,dist)));
 
@@ -72,11 +74,15 @@ const GradeShader = {
       col += g * uGrain;
 
       gl_FragColor = vec4(max(col, 0.0), 1.0);
+      #ifdef DIRECT_OUTPUT
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      #endif
     }`,
 };
 
 export interface Post {
-  composer: EffectComposer;
+  render: (dt: number, covered: number) => void;
   update: (t: number, sun: THREE.Vector2, sunVis: number) => void;
   setFlash: (v: number) => void;
   setSize: (w: number, h: number, pr: number) => void;
@@ -90,32 +96,79 @@ export function createPost(
   camera: THREE.Camera,
   quality: Quality,
 ): Post {
-  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const target = new THREE.WebGLRenderTarget(size.x, size.y, {
-    type: THREE.HalfFloatType,
-    samples: quality === "high" ? 4 : 0,
+  const mobile = quality === "low";
+  const target = new THREE.WebGLRenderTarget(1, 1, {
+    type:
+      mobile && !renderer.extensions.has("EXT_color_buffer_float")
+        ? THREE.UnsignedByteType
+        : THREE.HalfFloatType,
+    samples: mobile ? 0 : 4,
   });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.24, 0.48, 1.24);
-  composer.addPass(bloom);
   const grade = new ShaderPass(GradeShader);
-  grade.material.defines = { TAPS: quality === "high" ? 12 : 6 };
-  composer.addPass(grade);
-  composer.addPass(new OutputPass());
-
   const uniforms = grade.uniforms;
-
-  return {
-    composer,
-    update(t, sun, sunVis) {
+  const shared = {
+    update(t: number, sun: THREE.Vector2, sunVis: number) {
       uniforms.uTime.value = t;
       (uniforms.uSun.value as THREE.Vector2).copy(sun);
       uniforms.uSunVis.value = sunVis;
     },
-    setFlash(v) {
+    setFlash(v: number) {
       uniforms.uFlash.value = v;
     },
+  };
+  if (mobile) {
+    // 复用月晕和灯火精灵。调色、色调映射、sRGB 转换一次写屏，省去全屏多级泛光与交换缓冲。
+    grade.material.defines = { TAPS: 3, DIRECT_OUTPUT: 1 };
+    grade.renderToScreen = true;
+    uniforms.uGrain.value = 0.001;
+    let previous = -1;
+    return {
+      ...shared,
+
+      setSize(w, h, pr) {
+        target.setSize(Math.floor(w * pr), Math.floor(h * pr));
+        previous = -1;
+      },
+      render(dt, bottom) {
+        if (previous !== bottom) {
+          previous = bottom;
+          // 离屏目标用物理像素，屏幕裁剪用 CSS 像素。投影和触控坐标仍按完整视口计算。
+          const scale = renderer.getPixelRatio();
+          const y = Math.floor(bottom * scale);
+          target.scissorTest = y > 0;
+          target.scissor.set(0, y, target.width, target.height - y);
+          renderer.setScissor(
+            0,
+            bottom,
+            Math.ceil(target.width / scale),
+            Math.ceil(target.height / scale) - bottom,
+          );
+          renderer.setScissorTest(y > 0);
+        }
+        renderer.setRenderTarget(target);
+        renderer.render(scene, camera);
+        grade.render(renderer, target, target, dt, false);
+      },
+      economy(v) {
+        uniforms.uScatter.value = v ? 0 : 0.095;
+      },
+      dispose() {
+        grade.dispose();
+        target.dispose();
+      },
+    };
+  }
+  const composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.48, 1.24);
+  composer.addPass(bloom);
+  grade.material.defines = { TAPS: 12 };
+  composer.addPass(grade);
+  composer.addPass(new OutputPass());
+
+  return {
+    ...shared,
+    render: (dt) => composer.render(dt),
     setSize(w, h, pr) {
       composer.setPixelRatio(pr);
       composer.setSize(w, h);

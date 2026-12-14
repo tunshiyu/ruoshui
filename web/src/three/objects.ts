@@ -4,7 +4,7 @@ import { coinFaceTexture } from "./textures";
 import { canvas2d, FONT, TAU, texFrom } from "./util";
 
 // 挤出带方孔的铜钱，将两个端面分别映射到字、花纹理，侧壁保留金属倒角。
-export function createCoins() {
+export function createCoins(mobile: boolean) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, 0.69, 0, TAU, false);
   const slot = new THREE.Path();
@@ -18,8 +18,8 @@ export function createCoins() {
     depth: 0.082,
     bevelSize: 0.016,
     bevelThickness: 0.016,
-    bevelSegments: 3,
-    curveSegments: 40,
+    bevelSegments: mobile ? 2 : 3,
+    curveSegments: mobile ? 28 : 40,
   });
   geo.translate(0, 0, -0.041);
   const { position, uv, normal } = geo.attributes;
@@ -38,10 +38,10 @@ export function createCoins() {
   geo.rotateX(-Math.PI / 2);
   const rim = new THREE.MeshStandardMaterial({
     color: "#ddb174",
-    metalness: 0.82,
+    metalness: mobile ? 0.5 : 0.82,
     roughness: 0.32,
     emissive: "#573617",
-    emissiveIntensity: 0.47,
+    emissiveIntensity: mobile ? 1.12 : 0.47,
   });
   const face = (side: "zi" | "hua") => {
     const map = coinFaceTexture(side);
@@ -55,11 +55,11 @@ export function createCoins() {
       bumpScale: 0.048,
       roughnessMap: texFrom(c, { srgb: false }),
       roughness: 0.84,
-      metalness: 0.49,
+      metalness: mobile ? 0.28 : 0.49,
       emissive: 0xffdaa0,
       emissiveMap: map,
       envMapIntensity: 0.24,
-      emissiveIntensity: 0.16,
+      emissiveIntensity: mobile ? 0.34 : 0.16,
     });
   };
   const materials = [rim, face("zi"), face("hua")];

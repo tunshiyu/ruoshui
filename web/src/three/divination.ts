@@ -128,9 +128,12 @@ class Sparks {
     });
     this.points = new THREE.Points(geo, mat);
     this.points.frustumCulled = false;
+    this.points.visible = false;
   }
 
   burst(x: number, y: number, z: number, n: number, color: THREE.Color, speed = 2.2): void {
+    this.points.visible = true;
+    this.points.geometry.attributes.aColor.needsUpdate = true;
     for (let k = 0; k < n; k++) {
       const i = this.cursor;
       this.cursor = (this.cursor + 1) % this.count;
@@ -152,6 +155,9 @@ class Sparks {
   }
 
   update(dt: number): void {
+    if (!this.points.visible) return;
+    const drag = Math.exp(-1.6 * dt);
+    let live = false;
     for (let i = 0; i < this.count; i++) {
       if (this.life[i] <= 0) {
         this.alpha[i] = 0;
@@ -159,7 +165,7 @@ class Sparks {
       }
       this.life[i] -= dt;
       this.vel[i * 3 + 1] -= 5.2 * dt;
-      const drag = Math.exp(-1.6 * dt);
+      if (this.life[i] > 0) live = true;
       this.vel[i * 3] *= drag;
       this.vel[i * 3 + 2] *= drag;
       this.pos[i * 3] += this.vel[i * 3] * dt;
@@ -170,7 +176,7 @@ class Sparks {
     const g = this.points.geometry;
     g.attributes.position.needsUpdate = true;
     g.attributes.aAlpha.needsUpdate = true;
-    g.attributes.aColor.needsUpdate = true;
+    this.points.visible = live;
   }
 }
 
@@ -184,7 +190,7 @@ export class Divination {
   private readonly barRoot = new THREE.Group();
   private readonly barPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   private readonly barHit = new THREE.Vector3();
-  private readonly coins = createCoins();
+  private readonly coins: ReturnType<typeof createCoins>;
   private readonly clock = hourDial();
   private readonly dial = this.clock.mesh;
   private nextClockCheck = 0;
@@ -220,7 +226,11 @@ export class Divination {
   private ringCursor = 0;
   private readonly coinRng = rng(31337);
 
-  constructor(private readonly fx: Fx) {
+  constructor(
+    private readonly fx: Fx,
+    private readonly mobile: boolean,
+  ) {
+    this.coins = createCoins(mobile);
     this.group.add(this.barRoot);
     this.group.add(this.dynamic);
 
@@ -239,6 +249,7 @@ export class Divination {
       const mesh = new THREE.Mesh(new THREE.RingGeometry(0.93, 1.0, 128), mat);
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = 0.06;
+      mesh.visible = false;
       this.rings.push({ mesh, mat });
       this.group.add(mesh);
     }
@@ -293,7 +304,7 @@ export class Divination {
     this.seal = null;
     this.pickables = [];
     for (const c of this.coins) c.visible = false;
-    for (const r of this.rings) r.mat.opacity = 0;
+    for (const r of this.rings) r.mesh.visible = false;
   }
 
   private buildBars(reading: Reading): void {
@@ -665,6 +676,7 @@ export class Divination {
   private pulseRing(strength: number, color: THREE.Color, dur: number): void {
     const ring = this.rings[this.ringCursor];
     this.ringCursor = (this.ringCursor + 1) % this.rings.length;
+    ring.mesh.visible = true;
     ring.mat.color.copy(color);
     this.tweens.add({
       dur,
@@ -675,7 +687,7 @@ export class Divination {
         ring.mat.opacity = (1 - k) * 0.75 * Math.min(1, strength);
       },
       done: () => {
-        ring.mat.opacity = 0;
+        ring.mesh.visible = false;
       },
     });
   }
@@ -720,14 +732,19 @@ export class Divination {
     if (this.idle || (!this.inFlight && !this.timeMode && this.shown === 0)) {
       this.coins.forEach((coin, i) => {
         coin.visible = this.blend < 0.995;
-        coin.scale.setScalar(this.idle ? 1 - this.blend : 0.74);
+        // 手机上稍微抬高并放大字面，避免方孔和小字淹没在金色水纹里。
+        const near = this.mobile && this.idle;
+        coin.scale.setScalar(this.idle ? (near ? 1.17 : 1) * (1 - this.blend) : 0.74);
         coin.position.set(
-          (i - 1) * 1.95,
-          0.655 + 0.035 * Math.sin(t * 1.38 + i) + this.blend * 0.42 + Math.sin(this.blend * Math.PI) * 0.24,
+          (i - 1) * (near ? 2.08 : 1.95),
+          (near ? 0.81 : 0.655) +
+            0.035 * Math.sin(t * 1.38 + i) +
+            this.blend * 0.42 +
+            Math.sin(this.blend * Math.PI) * 0.24,
           this.idle ? (i === 1 ? 1.62 : 1) : 3.45,
         );
         coin.rotation.set(
-          0.71 + (i === 1 ? 0.22 : 0),
+          (near ? 0.87 : 0.71) + (i === 1 ? 0.22 : 0),
           0.19 * (1 - i),
           0.18 * (i - 1) + 0.04 * Math.sin(t * 0.91),
         );

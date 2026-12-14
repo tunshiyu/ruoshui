@@ -38,12 +38,24 @@ uniform float uFlowStrength;
 varying vec4 vUv;
 varying vec3 vWorld;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+#ifdef MOBILE_WATER
+// 直接计算涟漪高度及其径向导数，避免每个片元重复求三次水面高度。
+vec3 wave(vec2 p, vec4 r) {
+  float age = uTime - r.z;
+  if (age < 0.0 || age > 3.8 || r.w <= 0.0) return vec3(0.);
+  vec2 diff = p - r.xy;
+  float d = length(diff);
+  float x = d - age * 1.25;
+  if (abs(x) > 1.65) return vec3(0.);
+  vec2 f = vec2(x, x + .55);
+  vec2 freq = vec2(9., 11.);
+  vec2 rate = vec2(3.2, 5.4);
+  vec2 env = vec2(1., .34) * exp(-f * f * rate - vec2(age * 1.05 + d * .18)) * (r.w * .8);
+  vec2 h = env * cos(freq * f);
+  vec2 slope = (-2. * rate * f - .18) * h - freq * env * sin(freq * f);
+  return vec3(h.x + h.y, diff * ((slope.x + slope.y) / max(d, .001)));
 }
-
+#else
 float rippleH(vec2 p, vec4 r, float t) {
   float age = t - r.z;
   if (age < 0.0 || age > 3.8 || r.w <= 0.0) return 0.0;
@@ -75,8 +87,16 @@ float height(vec2 p, float t) {
   return h;
 }
 
+#endif
+
 void main() {
   vec2 p = vWorld.xz;
+  #ifdef MOBILE_WATER
+  vec3 surface = vec3(0.);
+  for (int i = 0; i < 5; i++) surface += wave(p, uRipples[i]);
+  float h0 = surface.x;
+  vec2 slopeRipple = -surface.yz - .01 * cos(p * vec2(6.3, 7.9) + uTime * vec2(1.7, -1.4));
+  #else
   float e = 0.07;
   float h0 = height(p, uTime);
   float hx = height(p + vec2(e, 0.0), uTime);
@@ -84,6 +104,7 @@ void main() {
   vec3 nRipple = normalize(vec3(-(hx - h0) / e, 1.0, -(hz - h0) / e));
   vec2 slopeRipple = nRipple.xz / max(nRipple.y, 0.28);
 
+  #endif
   float dist = length(cameraPosition - vWorld);
   float nearFade = 1.-smoothstep(3.,24.,dist);
 
@@ -142,6 +163,7 @@ export interface WaterOptions {
   radius: number;
   size: number;
   multisample: number;
+  mobile: boolean;
   fogColor: THREE.Color;
   fogDensity: number;
 }
@@ -149,7 +171,8 @@ export interface WaterOptions {
 export interface WaterHandle {
   mesh: Reflector;
   addRipple: (x: number, z: number, strength: number, time: number) => void;
-  update: (time: number, focus: number) => void;
+  update: (time: number, focus: number, clock: number, interval?: number) => void;
+  invalidate: () => void;
   setMoon: (dir: THREE.Vector3, color: THREE.Color) => void;
   setGlow: (v: number) => void;
   dispose: () => void;
@@ -182,7 +205,7 @@ export function createWater(opts: WaterOptions): WaterHandle {
       uFlowStrength: { value: 1 },
     },
     vertexShader: VERT,
-    fragmentShader: FRAG,
+    fragmentShader: opts.mobile ? `#define MOBILE_WATER\n${FRAG}` : FRAG,
   };
 
   const mesh = new Reflector(new THREE.CircleGeometry(opts.radius, 96), {
@@ -198,14 +221,32 @@ export function createWater(opts: WaterOptions): WaterHandle {
   const uniforms = (mesh.material as THREE.ShaderMaterial).uniforms;
   const slots = uniforms.uRipples.value as THREE.Vector4[];
   let cursor = 0;
+  let next = 0;
+  let refresh = true;
+  if (opts.mobile) {
+    // 缓存的是平面倒影，表面法线、水波和高光仍逐帧绘制。
+    // 水镜先写深度，避免遮挡区的石台和湖面重复着色。
+    mesh.renderOrder = -5;
+    mesh.getRenderTarget().texture.type = THREE.UnsignedByteType;
+    const reflect = mesh.onBeforeRender;
+    mesh.onBeforeRender = (...args) => {
+      if (refresh) reflect.apply(mesh, args);
+    };
+  }
 
   return {
     mesh,
     addRipple(x, z, strength, time) {
       slots[cursor].set(x, z, time, strength);
-      cursor = (cursor + 1) % MAX_RIPPLES;
+      cursor = (cursor + 1) % (opts.mobile ? 5 : MAX_RIPPLES);
+      next = 0;
     },
-    update(time, focus) {
+    invalidate() {
+      next = 0;
+    },
+    update(time, focus, clock, interval = 0) {
+      refresh = clock >= next - 0.001;
+      if (refresh) next = clock + interval;
       uniforms.uFocus.value = focus;
       uniforms.uTime.value = time;
     },

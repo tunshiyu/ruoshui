@@ -44,8 +44,8 @@ export function glowTexture(): THREE.CanvasTexture {
   return texFrom(c);
 }
 
-export function moonTexture(): THREE.CanvasTexture {
-  const S = 512;
+export function moonTexture(S = 512): THREE.CanvasTexture {
+  const scale = S / 512;
   const { c, g } = canvas2d(S, S);
   const r = rng(20261124);
   const base = g.createRadialGradient(S * 0.42, S * 0.4, S * 0.05, S / 2, S / 2, S / 2);
@@ -54,14 +54,14 @@ export function moonTexture(): THREE.CanvasTexture {
   base.addColorStop(1, "#d5b87e");
   g.fillStyle = base;
   g.beginPath();
-  g.arc(S / 2, S / 2, S / 2 - 2, 0, TAU);
+  g.arc(S / 2, S / 2, S / 2 - 2 * scale, 0, TAU);
   g.fill();
   /* 月海：几团淡墨 */
   g.globalCompositeOperation = "source-atop";
   for (let i = 0; i < 16; i++) {
     const x = S * (0.2 + r() * 0.6);
     const y = S * (0.2 + r() * 0.6);
-    const rad = 18 + r() * 70;
+    const rad = (18 + r() * 70) * scale;
     const grd = g.createRadialGradient(x, y, 0, x, y, rad);
     grd.addColorStop(0, `rgba(96,74,40,${0.1 + r() * 0.16})`);
     grd.addColorStop(1, "rgba(120,96,56,0)");
@@ -81,7 +81,7 @@ export function moonTexture(): THREE.CanvasTexture {
   g.putImageData(image, 0, 0);
   for (let i = 0; i < 900; i++) {
     g.beginPath();
-    g.arc(r() * S, r() * S, 0.5 + 5 * r() ** 3, 0, TAU);
+    g.arc(r() * S, r() * S, (0.5 + 5 * r() ** 3) * scale, 0, TAU);
     g.strokeStyle = "rgba(111,87,58,.12)";
     g.stroke();
   }

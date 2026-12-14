@@ -72,6 +72,7 @@ function ridge(
   freq: number,
   top: THREE.Color,
   bottom: THREE.Color,
+  mobile: boolean,
 ): THREE.Mesh {
   const width = 280;
   const step = 0.18;
@@ -104,6 +105,8 @@ function ridge(
   const idx: number[] = [];
   for (let i = 0; i < n; i++) {
     const x = -width + i * step;
+    // 保持正面山脊细节。两侧远出默认视野的部分只在旋转时出现，稀疏采样。
+    if (mobile && Math.abs(x) > Math.max(86, -z * 0.8) && i % 6 !== 0 && i < n - 1) continue;
     const u = x / (-z + 15);
     const shift = Math.sin(seed * 0.8) * 0.082;
     const valley = 1 - Math.exp(-(((u + shift) / 0.37) ** 2));
@@ -120,7 +123,7 @@ function ridge(
     pos.push(x, h, z, x, -6, z);
     col.push(top.r * light, top.g * light, top.b * light, bottom.r, bottom.g, bottom.b);
     if (i < n - 1) {
-      const a = i * 2;
+      const a = pos.length / 3 - 2;
       idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
   }
@@ -318,7 +321,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   const moon = new THREE.Mesh(
     new THREE.CircleGeometry(6.35, 72),
     new THREE.MeshBasicMaterial({
-      map: moonTexture(),
+      map: moonTexture(quality === "low" ? 256 : 512),
       transparent: true,
       depthWrite: false,
       fog: false,
@@ -368,7 +371,9 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
     [71, -38, 1, 4.8, "#091725", "#233f50"],
   ];
   for (const [seed, z, base, amp, top, bottom] of layers) {
-    group.add(ridge(seed, z, base, amp, 0.018, new THREE.Color(top), new THREE.Color(bottom)));
+    group.add(
+      ridge(seed, z, base, amp, 0.018, new THREE.Color(top), new THREE.Color(bottom), quality === "low"),
+    );
   }
 
   /* 墨湖 */
@@ -472,7 +477,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
   // 同心石阶，让水镜的外缘与湖面相接
   for (let i = 0; i < 3; i++) {
     const slab = new THREE.Mesh(
-      new THREE.CylinderGeometry(7.31 + 0.14 * i, 7.44 + 0.14 * i, 0.25, 128),
+      new THREE.CylinderGeometry(7.31 + 0.14 * i, 7.44 + 0.14 * i, 0.25, 128, 1, quality === "low"),
       slabMat,
     );
     slab.position.y = -0.13 - 0.25 * i;
@@ -482,15 +487,18 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
 
   const tex = altarTextures();
   const topPlate = new THREE.Mesh(
-    new THREE.CircleGeometry(7.3, 144),
+    quality === "low" ? new THREE.RingGeometry(5.1, 7.3, 128) : new THREE.CircleGeometry(7.3, 144),
     new THREE.MeshStandardMaterial({
       map: tex.map,
       bumpMap: tex.bump,
       bumpScale: 0.42,
       roughness: 0.5,
       metalness: 0.31,
+      emissiveMap: quality === "low" ? tex.map : null,
+      emissive: quality === "low" ? "#787066" : "#000000",
     }),
   );
+  if (quality === "low") topPlate.renderOrder = -3;
   topPlate.rotation.x = -Math.PI / 2;
   topPlate.position.y = 0.004;
   topPlate.receiveShadow = true;
@@ -498,18 +506,26 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
 
   const goldMat = new THREE.MeshStandardMaterial({
     color: "#d8b878",
-    metalness: 1,
+    metalness: quality === "low" ? 0.58 : 1,
     roughness: 0.26,
     emissive: "#4a360c",
-    emissiveIntensity: 0.7,
+    emissiveIntensity: quality === "low" ? 1.35 : 0.7,
   });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.34, 0.047, 12, 160), goldMat);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(5.34, 0.047, quality === "low" ? 6 : 12, quality === "low" ? 112 : 160),
+    goldMat,
+  );
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.07;
   altar.add(ring);
 
   /* 四角灯 */
-  const bronze = new THREE.MeshStandardMaterial({ color: "#6b5224", metalness: 0.9, roughness: 0.42 });
+  const bronze = new THREE.MeshStandardMaterial({
+    color: "#6b5224",
+    metalness: quality === "low" ? 0.52 : 0.9,
+    roughness: 0.42,
+    emissive: quality === "low" ? "#312110" : "#000000",
+  });
   const lamps: THREE.PointLight[] = [];
   const flames: THREE.Sprite[] = [];
   for (const sx of [-1, 1]) {
@@ -592,7 +608,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
     keyLight,
     update(t, dt, focus, reveal, economy) {
       pool.intensity = 40 + focus * 26 + reveal * 230;
-      fill.intensity = 0.95 + focus * 0.18;
+      fill.intensity = (quality === "low" ? 1.28 : 0.95) + focus * 0.18;
       hemi.intensity = 0.98 - focus * 0.24;
       dust.points.geometry.setDrawRange(0, economy ? 60 : quality === "high" ? 270 : 110);
       (lake.material as THREE.ShaderMaterial).uniforms.uTime.value = t;

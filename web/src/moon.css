@@ -800,7 +800,8 @@
     width: 100%;
     max-height: none;
     height: max(55%, min(425px, 62%));
-    background: linear-gradient(140deg, #142a36fa, #081420fc 84%);
+    /* 面板下方不绘制三维场景，保持底色不透明。 */
+    background: linear-gradient(140deg, #142a36, #081420 84%);
     border: 0;
     border-top: var(--hair);
     border-radius: 23px 23px 0 0;

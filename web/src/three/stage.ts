@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Reading } from "../core/types";
 import { Divination, type Fx, type GuaKey, type Pick } from "./divination";
+import { coveredHeight, MobileBudget, mobileRatio } from "./mobile";
 import { createPost, type Post } from "./postfx";
 import { composition, type StageLayout, TossGate } from "./ritual";
 import { clamp, damp, disposeTree, rng } from "./util";
@@ -78,7 +79,11 @@ export class Stage3D {
   private economy = false;
   private slow = 0;
   private ambient = 0;
-  private readonly env: THREE.WebGLRenderTarget;
+  private readonly env?: THREE.WebGLRenderTarget;
+  private readonly mobile?: MobileBudget;
+  private blocked = false;
+  private lastViewChange = 0;
+  private phaseStart = 0;
   private readonly motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   private readonly changeMotion = () => {
     this.reduced = this.motion.matches;
@@ -100,6 +105,7 @@ export class Stage3D {
     private readonly opts: StageOptions,
   ) {
     this.quality = opts.quality ?? "high";
+    if (this.quality === "low") this.mobile = new MobileBudget();
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
@@ -115,21 +121,24 @@ export class Stage3D {
     this.scene.fog = new THREE.FogExp2(FOG_COLOR, FOG_DENSITY);
     this.scene.background = FOG_COLOR;
 
-    /* 金属需要环境反射：用一个中性的程序化环境贴图 */
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const room = new RoomEnvironment();
-    this.env = pmrem.fromScene(room, 0.04);
-    this.scene.environment = this.env.texture;
-    room.dispose();
-    this.scene.environmentIntensity = 0.43;
-    pmrem.dispose();
+    // 桌面烘焙环境反射，手机由现场光源和材料本身表现铜色，避免首帧预滤波和额外采样。
+    if (!this.mobile) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const room = new RoomEnvironment();
+      this.env = pmrem.fromScene(room, 0.04);
+      this.scene.environment = this.env.texture;
+      room.dispose();
+      this.scene.environmentIntensity = 0.43;
+      pmrem.dispose();
+    }
 
     this.world = createWorld(this.quality, FOG_COLOR, FOG_DENSITY);
     this.scene.add(this.world.group);
 
     this.water = createWater({
       radius: 5.2,
-      size: this.quality === "high" ? 1024 : 512,
+      size: this.mobile?.reflectionSize ?? 1024,
+      mobile: !!this.mobile,
       multisample: 0,
       fogColor: FOG_COLOR,
       fogDensity: FOG_DENSITY,
@@ -149,7 +158,7 @@ export class Stage3D {
         this.flash = Math.max(this.flash, amount);
       },
     };
-    this.divination = new Divination(fx);
+    this.divination = new Divination(fx, !!this.mobile);
     this.scene.add(this.divination.group);
 
     this.post = createPost(renderer, this.scene, this.camera, this.quality);
@@ -218,7 +227,9 @@ export class Stage3D {
     this.setPhase("idle");
   }
 
-  preview(time: boolean, focus: boolean) {
+  preview(time: boolean, focus: boolean, blocked: boolean) {
+    if (blocked !== this.blocked || this.focused !== focus) this.mobile?.resetWindow();
+    this.blocked = blocked;
     this.focused = focus;
     if (this.phase === "idle") this.divination.preview(time);
   }
@@ -228,6 +239,7 @@ export class Stage3D {
     this.selectGua(null);
   }
   selectGua(key: GuaKey | null) {
+    this.lastViewChange = this.time;
     this.selected = key;
     this.movedView = false;
     this.divination.select(key);
@@ -243,6 +255,7 @@ export class Stage3D {
     if (width <= 0 || height <= 0) return;
     const first = this.layout.width === 1;
     const changed = width !== this.layout.width || height !== this.layout.height;
+    if (changed || layout.panelHeight !== this.layout.panelHeight) this.lastViewChange = this.time;
     this.layout = layout;
     this.view = composition(layout, this.phase);
     this.divination.closeupScale = this.view.closeupScale;
@@ -259,16 +272,22 @@ export class Stage3D {
   }
   private resolution() {
     const { width, height } = this.layout;
-    const pr = Math.min(
-      window.devicePixelRatio || 1,
-      this.economy ? 1 : this.quality === "high" ? 1.75 : 1.5,
-    );
-    this.renderer.setPixelRatio(pr);
-    this.renderer.setSize(width, height, false);
+    const dpr = window.devicePixelRatio || 1;
+    const pr = this.mobile
+      ? mobileRatio(this.mobile.level, width, height, dpr)
+      : Math.min(dpr, this.economy ? 1 : 1.75);
+    if (
+      this.canvas.width !== Math.floor(width * pr) ||
+      this.canvas.height !== Math.floor(height * pr) ||
+      pr !== this.renderer.getPixelRatio()
+    ) {
+      this.renderer.setDrawingBufferSize(width, height, pr);
+    }
     this.post.setSize(width, height, pr);
     this.post.economy(this.economy);
-    const size = this.economy ? 320 : this.quality === "high" ? 1024 : 512;
+    const size = this.mobile?.reflectionSize ?? (this.economy ? 320 : 1024);
     this.water.mesh.getRenderTarget().setSize(size, size);
+    this.water.invalidate();
     this.world.setPixelRatio(pr);
     this.divination.setPixelRatio(pr);
   }
@@ -279,7 +298,7 @@ export class Stage3D {
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.unbind();
     this.motion.removeEventListener("change", this.changeMotion);
-    this.env.dispose();
+    this.env?.dispose();
     disposeTree(this.world.group);
     this.world.keyLight.shadow.dispose();
     this.divination.dispose();
@@ -293,6 +312,9 @@ export class Stage3D {
   private setPhase(phase: Phase): void {
     if (this.phase === phase) return;
     this.phase = phase;
+    this.lastViewChange = this.time;
+    this.phaseStart = this.time;
+    this.water.invalidate();
     this.view = composition(this.layout, phase);
     this.divination.closeupScale = this.view.closeupScale;
     this.restore();
@@ -303,6 +325,7 @@ export class Stage3D {
   /* ---------------- 交互 ---------------- */
 
   private readonly onPointerDown = (e: PointerEvent): void => {
+    this.lastViewChange = this.time;
     this.canvas.setPointerCapture(e.pointerId);
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (this.pointers.size === 1) {
@@ -318,6 +341,7 @@ export class Stage3D {
   private readonly onPointerMove = (e: PointerEvent): void => {
     const rec = this.pointers.get(e.pointerId);
     if (rec) {
+      this.lastViewChange = this.time;
       const dx = e.clientX - rec.x;
       const dy = e.clientY - rec.y;
       rec.x = e.clientX;
@@ -357,6 +381,7 @@ export class Stage3D {
 
   private readonly onWheel = (e: WheelEvent): void => {
     e.preventDefault();
+    this.lastViewChange = this.time;
     this.movedView = true;
     this.rig.radT = clamp(this.rig.radT * Math.exp(e.deltaY * 0.0011), 7, 26);
   };
@@ -459,6 +484,7 @@ export class Stage3D {
       return;
     }
     if (!this.raf) {
+      this.mobile?.resetWindow();
       this.last = performance.now();
       this.raf = requestAnimationFrame(this.frame);
     }
@@ -472,14 +498,23 @@ export class Stage3D {
       return;
     }
     this.raf = requestAnimationFrame(this.frame);
-    if (this.reduced && !this.gate.busy && now - this.lastFrame < 60) return;
+    // 静态面板背后放慢环境动画，手势、运镜和掷钱时优先响应。
+    const quiet = !this.gate.busy && !this.dragging && (this.blocked || this.focused);
+    const interval =
+      this.reduced && !this.gate.busy ? 60 : this.mobile ? (quiet ? (this.blocked ? 96 : 32) : 15.5) : 0;
+    if (now - this.lastFrame < interval) return;
     this.lastFrame = now;
     const dt = Math.min(0.2, Math.max(0, (now - this.last) / 1000));
     this.last = now;
     this.time += dt;
     const t = this.time;
-    if (!this.economy && !this.reduced && t > 2.5) {
-      this.slow = Math.max(0, this.slow + (dt > (this.quality === "low" ? 0.036 : 0.022) ? dt : -dt * 1.4));
+    if (this.mobile) {
+      if (!quiet && !this.reduced && t > 1 && this.mobile.sample(dt)) {
+        this.economy = this.mobile.level > 0;
+        this.resolution();
+      }
+    } else if (!this.economy && !this.reduced && t > 2.5) {
+      this.slow = Math.max(0, this.slow + (dt > 0.022 ? dt : -dt * 1.4));
       if (this.slow > 1.25) {
         this.economy = true;
         this.resolution();
@@ -537,7 +572,8 @@ export class Stage3D {
     const ambientStep = this.reduced ? 0 : dt * (1 - this.focus * 0.68);
     this.ambient += ambientStep;
     this.world.update(this.ambient, ambientStep, this.focus, this.divination.light, this.economy);
-    this.water.update(this.reduced ? 0 : t, this.focus);
+    const moving = this.gate.busy || this.dragging || t - this.lastViewChange < 1.4;
+    this.water.update(this.reduced ? 0 : t, this.focus, t, this.mobile?.reflectionInterval(moving));
     this.divination.update(t, dt);
 
     /* 月轮屏幕坐标 → 散射 */
@@ -550,6 +586,8 @@ export class Stage3D {
     this.water.setGlow(this.reduced ? 0 : this.flash * 0.44 + this.divination.light * 0.48);
     this.post.update(this.ambient, this.sun, this.sunVis);
 
-    this.post.composer.render(dt);
+    // 面板淡入期间保留背后的完整画面，避免过渡时露出裁剪边界。
+    const covered = this.mobile && t - this.phaseStart > 0.6 ? coveredHeight(this.layout, this.phase) : 0;
+    this.post.render(dt, covered);
   };
 }
