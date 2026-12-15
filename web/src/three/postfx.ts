@@ -1,8 +1,5 @@
 /* 后期：泛光 + 月华散射 + 暗角 + 宣纸颗粒 + 墨金调色，最后统一做色调映射 */
 import * as THREE from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import type { Quality } from "./world";
@@ -74,14 +71,13 @@ const GradeShader = {
       col += g * uGrain;
 
       gl_FragColor = vec4(max(col, 0.0), 1.0);
-      #ifdef DIRECT_OUTPUT
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      #endif
     }`,
 };
 
 export interface Post {
+  prepare: () => Promise<unknown>;
   render: (dt: number, covered: number) => void;
   update: (t: number, sun: THREE.Vector2, sunVis: number) => void;
   setFlash: (v: number) => void;
@@ -97,12 +93,9 @@ export function createPost(
   quality: Quality,
 ): Post {
   const mobile = quality === "low";
+  const hdr = renderer.extensions.has("EXT_color_buffer_float");
   const target = new THREE.WebGLRenderTarget(1, 1, {
-    type:
-      mobile && !renderer.extensions.has("EXT_color_buffer_float")
-        ? THREE.UnsignedByteType
-        : THREE.HalfFloatType,
-    samples: mobile ? 0 : 4,
+    type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
   });
   const grade = new ShaderPass(GradeShader);
   const uniforms = grade.uniforms;
@@ -116,70 +109,68 @@ export function createPost(
       uniforms.uFlash.value = v;
     },
   };
-  if (mobile) {
-    // 复用月晕和灯火精灵。调色、色调映射、sRGB 转换一次写屏，省去全屏多级泛光与交换缓冲。
-    grade.material.defines = { TAPS: 3, DIRECT_OUTPUT: 1 };
-    grade.renderToScreen = true;
-    uniforms.uGrain.value = 0.001;
-    let previous = -1;
-    return {
-      ...shared,
-
-      setSize(w, h, pr) {
-        target.setSize(Math.floor(w * pr), Math.floor(h * pr));
-        previous = -1;
-      },
-      render(dt, bottom) {
-        if (previous !== bottom) {
-          previous = bottom;
-          // 离屏目标用物理像素，屏幕裁剪用 CSS 像素。投影和触控坐标仍按完整视口计算。
-          const scale = renderer.getPixelRatio();
-          const y = Math.floor(bottom * scale);
-          target.scissorTest = y > 0;
-          target.scissor.set(0, y, target.width, target.height - y);
-          renderer.setScissor(
-            0,
-            bottom,
-            Math.ceil(target.width / scale),
-            Math.ceil(target.height / scale) - bottom,
-          );
-          renderer.setScissorTest(y > 0);
-        }
-        renderer.setRenderTarget(target);
-        renderer.render(scene, camera);
-        grade.render(renderer, target, target, dt, false);
-      },
-      economy(v) {
-        uniforms.uScatter.value = v ? 0 : 0.095;
-      },
-      dispose() {
-        grade.dispose();
-        target.dispose();
-      },
-    };
-  }
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.48, 1.24);
-  composer.addPass(bloom);
-  grade.material.defines = { TAPS: 12 };
-  composer.addPass(grade);
-  composer.addPass(new OutputPass());
-
+  // 场景和泛光直接共享同一个缓冲，调色、色调映射与色彩转换合并到最后一次写屏。
+  const bloom = !mobile && hdr ? new UnrealBloomPass(new THREE.Vector2(1, 1), 0.24, 0.48, 1.24) : null;
+  grade.material.defines = { TAPS: mobile ? 3 : 8 };
+  grade.renderToScreen = true;
+  if (mobile) uniforms.uGrain.value = 0.001;
+  let previous = -1;
   return {
     ...shared,
-    render: (dt) => composer.render(dt),
+    // 兼容路径在主线程上分批等待 GPU，按实际离屏色彩空间预编译，避免重复编译。
+    prepare() {
+      renderer.setRenderTarget(target);
+      try {
+        return renderer.compileAsync(scene, camera);
+      } finally {
+        renderer.setRenderTarget(null);
+      }
+    },
+
     setSize(w, h, pr) {
-      composer.setPixelRatio(pr);
-      composer.setSize(w, h);
+      const width = Math.floor(w * pr),
+        height = Math.floor(h * pr);
+      const samples = mobile || pr >= 1.5 || width * height > 2_400_000 ? 0 : 4;
+      if (samples !== target.samples) {
+        target.dispose();
+        target.samples = samples;
+      }
+      target.setSize(width, height);
+      if (bloom) {
+        const scale = Math.min(0.75, 1280 / Math.max(width, height));
+        bloom.setSize(Math.round(width * scale), Math.round(height * scale));
+      }
+      previous = -1;
+    },
+    render(dt, bottom) {
+      if (previous !== bottom) {
+        previous = bottom;
+        // 离屏目标用物理像素，屏幕裁剪用 CSS 像素。投影和触控坐标仍按完整视口计算。
+        const scale = renderer.getPixelRatio();
+        const y = Math.floor(bottom * scale);
+        target.scissorTest = y > 0;
+        target.scissor.set(0, y, target.width, target.height - y);
+        renderer.setScissor(
+          0,
+          bottom,
+          Math.ceil(target.width / scale),
+          Math.ceil(target.height / scale) - bottom,
+        );
+        renderer.setScissorTest(y > 0);
+      }
+      renderer.setRenderTarget(target);
+      renderer.render(scene, camera);
+      if (bloom?.enabled) bloom.render(renderer, target, target, dt, false);
+      grade.render(renderer, target, target, dt, false);
     },
     economy(v) {
-      bloom.enabled = !v;
-      uniforms.uScatter.value = v ? 0 : 0.065;
+      if (bloom) bloom.enabled = !v;
+      uniforms.uScatter.value = v ? 0 : mobile ? 0.095 : 0.08;
     },
     dispose() {
-      for (const pass of composer.passes) pass.dispose();
-      composer.dispose();
+      bloom?.dispose();
+      grade.dispose();
+      target.dispose();
     },
   };
 }

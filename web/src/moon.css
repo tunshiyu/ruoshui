@@ -16,6 +16,29 @@
   background: var(--ink);
   font-size: 16px;
 }
+/* 首帧取自同一套水镜场景。实时画面就绪后淡入，输入框始终可用。 */
+.s3-surface {
+  position: absolute;
+  inset: 0;
+  background: url("./three/home-scene.webp") 69% center / cover no-repeat;
+}
+@media (max-width: 900px) {
+  .s3-surface {
+    background: url("./three/home-narrow.webp") center 24% / cover no-repeat;
+  }
+}
+.stage3d-canvas {
+  opacity: 0;
+  transition: opacity 360ms ease;
+}
+.stage3d[data-ready="true"] .stage3d-canvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage3d-canvas {
+    transition: none;
+  }
+}
 .stage3d::before,
 .stage3d::after {
   content: "";

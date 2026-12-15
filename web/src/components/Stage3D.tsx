@@ -18,9 +18,10 @@ import {
   saveHistoryEntry,
 } from "../lib/storage";
 import { copyText } from "../lib/util";
-import { type GuaKey, lineKind, lineName, type Pick } from "../three/divination";
-import { acceptSpace, delays, type Sheet, sheetAfterDrag } from "../three/ritual";
-import { type Phase, Stage3D } from "../three/stage";
+import { StageClient } from "../three/client";
+import type { GuaKey, Pick } from "../three/divination";
+import { acceptSpace, delays, lineKind, lineName, type Sheet, sheetAfterDrag } from "../three/ritual";
+import type { Phase } from "../three/stage";
 import { AIReading } from "./AIReading";
 import { IdeasButton, InquiryPanel, InquirySummary, useInquiry } from "./InquiryPanel";
 import { MusicPlayer } from "./MusicPlayer";
@@ -73,8 +74,8 @@ export function Stage3DView({
   toast,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stageRef = useRef<Stage3D | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<StageClient | null>(null);
 
   const [profileDialog, setProfileDialog] = useState<"edit" | "cast" | "daily" | null>(null);
   const blocked = overlayOpen || profileDialog !== null;
@@ -182,60 +183,67 @@ export function Stage3DView({
       setGlError(true);
       setReady(false);
     };
-    canvas.addEventListener("webglcontextlost", unavailable);
+
     const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     const hash = window.location.hash;
     const forced = hash.includes("low") ? "low" : hash.includes("high") ? "high" : null;
-    let stage: Stage3D | null = null;
+    let stage: StageClient | null = null;
     let chime = 0;
     /* 先让首帧 UI 画出来，再初始化 WebGL：shader 编译很重，不能抢在首屏前面 */
     const init = () => {
       try {
-        stage = new Stage3D(canvas, {
-          quality: forced ?? (coarse ? "low" : "high"),
-          events: {
-            onPhase: (p) => {
-              setPhase(p);
-              setSheet("half");
-              setFocused(false);
-              window.clearTimeout(chime);
-              player.setScene(p === "idle" ? "idle" : p === "result" ? "result" : "casting");
-              if (p === "casting") sound.play("bell");
-              if (p === "revealing") sound.play("paper");
-              if (p === "result") {
-                // 落印后才留档，避免提前揭晓和未完成就占用今日次数。
-                const item = pending.current;
-                pending.current = null;
-                if (item) {
-                  if (item.question === DAILY_QUESTION) {
-                    const date = dayKey(new Date(item.id));
-                    setDailyDate(date);
-                    try {
-                      localStorage.setItem("xh_daily", date);
-                    } catch {
-                      // 存储受限时由页面状态记录。
-                    }
+        const panel = panelRef.current;
+        const layout = {
+          width: wrap.clientWidth,
+          height: wrap.clientHeight,
+          panelWidth: panel?.getBoundingClientRect().right ?? 0,
+          panelHeight: (panel?.offsetHeight ?? 0) + 12,
+          stacked: wrap.clientWidth <= 900,
+        };
+        stage = new StageClient(canvas, layout, forced ?? (coarse ? "low" : "high"), {
+          onError: unavailable,
+          onReady: () => setReady(true),
+          onPhase: (p) => {
+            setPhase(p);
+            setSheet("half");
+            setFocused(false);
+            window.clearTimeout(chime);
+            player.setScene(p === "idle" ? "idle" : p === "result" ? "result" : "casting");
+            if (p === "casting") sound.play("bell");
+            if (p === "revealing") sound.play("paper");
+            if (p === "result") {
+              // 落印后才留档，避免提前揭晓和未完成就占用今日次数。
+              const item = pending.current;
+              pending.current = null;
+              if (item) {
+                if (item.question === DAILY_QUESTION) {
+                  const date = dayKey(new Date(item.id));
+                  setDailyDate(date);
+                  try {
+                    localStorage.setItem("xh_daily", date);
+                  } catch {
+                    // 存储受限时由页面状态记录。
                   }
-                  if (!saveHistoryEntry(item)) toast("未能保存卦档，请检查本机存储。");
                 }
-                chime = window.setTimeout(() => sound.play("bell"), 180);
+                if (!saveHistoryEntry(item)) toast("未能保存卦档，请检查本机存储。");
               }
-            },
-            onBusy: setBusy,
-            onCue: (event) => {
-              sound.play(event === "land" ? "water" : event);
-              player.duckPulse();
-            },
-            onFaces: setFaceIndex,
-            onLine: (i) => {
-              setFaceIndex(-1);
-              setLineIndex(i);
-            },
-            onHover: (p) => setHover(p),
-            onSelect: (k) => {
-              setSelected(k);
-              if (k) setSheet((current) => (current === "full" ? "half" : current));
-            },
+              chime = window.setTimeout(() => sound.play("bell"), 180);
+            }
+          },
+          onBusy: setBusy,
+          onCue: (event) => {
+            sound.play(event === "land" ? "water" : event);
+            player.duckPulse();
+          },
+          onFaces: setFaceIndex,
+          onLine: (i) => {
+            setFaceIndex(-1);
+            setLineIndex(i);
+          },
+          onHover: (p) => setHover(p),
+          onSelect: (k) => {
+            setSelected(k);
+            if (k) setSheet((current) => (current === "full" ? "half" : current));
           },
         });
       } catch (err) {
@@ -244,13 +252,12 @@ export function Stage3DView({
         return;
       }
       stageRef.current = stage;
-      setReady(true);
     };
-    const timer = window.setTimeout(init, 60);
+    const timer = window.requestAnimationFrame(init);
     return () => {
       player.setLoadDuck(false);
-      canvas.removeEventListener("webglcontextlost", unavailable);
-      window.clearTimeout(timer);
+
+      window.cancelAnimationFrame(timer);
       window.clearTimeout(chime);
       stage?.dispose();
       stageRef.current = null;
@@ -509,7 +516,7 @@ export function Stage3DView({
       data-ready={ready}
       inert={blocked}
     >
-      <canvas aria-label="月夜水镜，拖动旋转，缩放查看" className="stage3d-canvas" ref={canvasRef} />
+      <div className="s3-surface" ref={canvasRef} />
       <header className="s3-top">
         <div className="s3-brand">
           <StageIcon name="mark" />

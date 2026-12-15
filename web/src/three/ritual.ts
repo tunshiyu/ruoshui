@@ -1,5 +1,18 @@
+import { clamp, lerp, smooth, TAU } from "./math";
 import type { Phase } from "./stage";
-import { clamp, lerp, smooth, TAU } from "./util";
+
+const YAO_POS = ["初", "二", "三", "四", "五", "上"];
+
+export function lineName(value: number, index: number): string {
+  const num = value === 7 || value === 9 ? "九" : "六";
+  if (index === 0) return `初${num}`;
+  if (index === 5) return `上${num}`;
+  return `${num}${YAO_POS[index]}`;
+}
+
+export function lineKind(value: number): string {
+  return value === 9 ? "老阳 · 动" : value === 7 ? "少阳" : value === 6 ? "老阴 · 动" : "少阴";
+}
 
 export type Sheet = "peek" | "half" | "full";
 export interface StageLayout {

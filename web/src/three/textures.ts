@@ -6,7 +6,7 @@ import { canvas2d, FONT, rng, TAU, texFrom } from "./util";
 
 /** 竖排文字：返回结束时的 y */
 function vtext(
-  g: CanvasRenderingContext2D,
+  g: Canvas2D["g"],
   text: string,
   x: number,
   y: number,
@@ -32,7 +32,7 @@ function vtext(
 
 /* ---------------- 光晕 / 月轮 ---------------- */
 
-export function glowTexture(): THREE.CanvasTexture {
+export function glowTexture(): ReturnType<typeof texFrom> {
   const { c, g } = canvas2d(256, 256);
   const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   grd.addColorStop(0, "rgba(255,255,255,1)");
@@ -44,7 +44,7 @@ export function glowTexture(): THREE.CanvasTexture {
   return texFrom(c);
 }
 
-export function moonTexture(S = 512): THREE.CanvasTexture {
+export function moonTexture(S = 512): ReturnType<typeof texFrom> {
   const scale = S / 512;
   const { c, g } = canvas2d(S, S);
   const r = rng(20261124);
@@ -91,7 +91,7 @@ export function moonTexture(S = 512): THREE.CanvasTexture {
 
 /* ---------------- 水墨云 ---------------- */
 
-export function inkCloudTexture(seed: number): THREE.CanvasTexture {
+export function inkCloudTexture(seed: number): ReturnType<typeof texFrom> {
   const W = 512;
   const H = 256;
   const { c, g } = canvas2d(W, H);
@@ -196,7 +196,7 @@ function periodicNoise(grid: number, seed: number): (u: number, v: number) => nu
 }
 
 /** 多倍频值噪声生成的高度场 → 法线贴图 */
-export function waterNormalTexture(size = 256): THREE.CanvasTexture {
+export function waterNormalTexture(size = 256): ReturnType<typeof texFrom> {
   const { c, g } = canvas2d(size, size);
   const img = g.createImageData(size, size);
   const octaves = [
@@ -246,7 +246,7 @@ export function waterNormalTexture(size = 256): THREE.CanvasTexture {
 }
 
 /** 流动贴图：RG 为方向场，B 为碎浪强度；用于扰动第二层法线与生成星芒 */
-export function waterFlowTexture(size = 128): THREE.CanvasTexture {
+export function waterFlowTexture(size = 128): ReturnType<typeof texFrom> {
   const { c, g } = canvas2d(size, size);
   const img = g.createImageData(size, size);
   const fxN = periodicNoise(3, 71);
@@ -276,7 +276,7 @@ export function waterFlowTexture(size = 128): THREE.CanvasTexture {
 /* ---------------- 祭台台面 ---------------- */
 
 function drawTrigram(
-  g: CanvasRenderingContext2D,
+  g: Canvas2D["g"],
   cx: number,
   cy: number,
   angle: number,
@@ -315,7 +315,7 @@ const TRIGRAM_BITS: number[][] = [
   [0, 0, 0],
 ];
 
-export function altarTextures(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
+export function altarTextures(): { map: ReturnType<typeof texFrom>; bump: ReturnType<typeof texFrom> } {
   const S = 1024;
   const half = S / 2;
   const { c, g } = canvas2d(S, S);
@@ -411,7 +411,7 @@ export function altarTextures(): { map: THREE.CanvasTexture; bump: THREE.CanvasT
 
 /* ---------------- 铜钱 ---------------- */
 
-export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
+export function coinFaceTexture(kind: "zi" | "hua"): ReturnType<typeof texFrom> {
   const S = 256;
   const { c, g } = canvas2d(S, S);
   const half = S / 2;
@@ -531,7 +531,7 @@ export function coinFaceTexture(kind: "zi" | "hua"): THREE.CanvasTexture {
 
 /* ---------------- 印章 ---------------- */
 
-export function sealTexture(text: string): THREE.CanvasTexture {
+export function sealTexture(text: string): ReturnType<typeof texFrom> {
   const S = 256;
   const { c, g } = canvas2d(S, S);
   const pad = 16;
@@ -586,7 +586,7 @@ export function sealTexture(text: string): THREE.CanvasTexture {
 
 /* ---------------- 卷轴（判词） ---------------- */
 
-export function scrollTexture(word: string, sub: string, question: string): THREE.CanvasTexture {
+export function scrollTexture(word: string, sub: string, question: string): ReturnType<typeof texFrom> {
   const W = 512;
   const H = 1536;
   const { c, g } = paperCanvas(W, H);
@@ -617,7 +617,7 @@ const GRADE_TEXT: Record<string, string> = {
   "-2": "卦气 · 受阻",
 };
 
-export function plaqueTexture(card: GuaCard): THREE.CanvasTexture {
+export function plaqueTexture(card: GuaCard): ReturnType<typeof texFrom> {
   const W = 512;
   const H = 640;
   const { c, g } = canvas2d(W, H);
@@ -685,7 +685,7 @@ export function plaqueTexture(card: GuaCard): THREE.CanvasTexture {
 
 /* ---------------- 悬浮题字 ---------------- */
 
-export function titleTexture(title: string, sub: string): THREE.CanvasTexture {
+export function titleTexture(title: string, sub: string): ReturnType<typeof texFrom> {
   const W = 1024;
   const H = 320;
   const { c, g } = canvas2d(W, H);

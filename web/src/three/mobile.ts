@@ -58,3 +58,26 @@ export class MobileBudget {
     return 1 / tiers[this.level].hz;
   }
 }
+
+// 按时间预算节流，保留高刷新率屏幕剩余的半帧，避免 90Hz 屏落到 45fps。
+export class FrameBudget {
+  private next = 0;
+  private rate = 0;
+
+  reset() {
+    this.next = 0;
+  }
+
+  due(now: number, rate: number) {
+    const interval = 1000 / rate;
+    if (this.rate === rate && now + 1 < this.next) return false;
+    this.next = (this.rate !== rate || now - this.next >= interval ? now : this.next) + interval;
+    this.rate = rate;
+    return true;
+  }
+}
+
+export function desktopRatio(width: number, height: number, dpr: number, economy: boolean) {
+  // 高分屏优先保留文字与交互的原生分辨率，只限制场景的离屏缓冲区。
+  return Math.min(dpr, economy ? 1 : 1.75, Math.sqrt((economy ? 2_100_000 : 3_700_000) / (width * height)));
+}

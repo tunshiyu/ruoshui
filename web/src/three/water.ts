@@ -38,7 +38,6 @@ uniform float uFlowStrength;
 varying vec4 vUv;
 varying vec3 vWorld;
 
-#ifdef MOBILE_WATER
 // 直接计算涟漪高度及其径向导数，避免每个片元重复求三次水面高度。
 vec3 wave(vec2 p, vec4 r) {
   float age = uTime - r.z;
@@ -55,56 +54,14 @@ vec3 wave(vec2 p, vec4 r) {
   vec2 slope = (-2. * rate * f - .18) * h - freq * env * sin(freq * f);
   return vec3(h.x + h.y, diff * ((slope.x + slope.y) / max(d, .001)));
 }
-#else
-float rippleH(vec2 p, vec4 r, float t) {
-  float age = t - r.z;
-  if (age < 0.0 || age > 3.8 || r.w <= 0.0) return 0.0;
-  float d = length(p - r.xy);
-  float front = age * 1.25;
-  float x = d - front;
-  /* 主波峰：窄高斯包络 + 单周期余弦，不再是一整片连续正弦带 */
-  float crest = exp(-x * x * 3.2) * cos(x * 9.0);
-  /* 拖尾：稍弱、稍慢的第二道环，制造自然衰减 */
-  float xt = d - (front - 0.55);
-  float trail = exp(-xt * xt * 5.4) * cos(xt * 11.0) * 0.34;
-  float decay = exp(-age * 1.05) * exp(-d * 0.18);
-  return (crest + trail) * decay * r.w * 0.8;
-}
-
-float ambientH(vec2 p, float t) {
-  /* 只留极小振幅的高频扰动，避免整片水面出现连在一起的波纹 */
-  float h = 0.0;
-  h += sin(p.x * 6.3 + t * 1.7) * 0.0016;
-  h += sin(p.y * 7.9 - t * 1.4) * 0.0013;
-  h += sin((p.x + p.y) * 11.7 + t * 2.2) * 0.0008;
-  h += sin((p.x - p.y) * 15.1 - t * 2.8) * 0.0005;
-  return h;
-}
-
-float height(vec2 p, float t) {
-  float h = ambientH(p, t);
-  for (int i = 0; i < ${MAX_RIPPLES}; i++) h += rippleH(p, uRipples[i], t);
-  return h;
-}
-
-#endif
 
 void main() {
   vec2 p = vWorld.xz;
-  #ifdef MOBILE_WATER
   vec3 surface = vec3(0.);
-  for (int i = 0; i < 5; i++) surface += wave(p, uRipples[i]);
+  for (int i = 0; i < RIPPLE_SLOTS; i++) surface += wave(p, uRipples[i]);
   float h0 = surface.x;
   vec2 slopeRipple = -surface.yz - .01 * cos(p * vec2(6.3, 7.9) + uTime * vec2(1.7, -1.4));
-  #else
-  float e = 0.07;
-  float h0 = height(p, uTime);
-  float hx = height(p + vec2(e, 0.0), uTime);
-  float hz = height(p + vec2(0.0, e), uTime);
-  vec3 nRipple = normalize(vec3(-(hx - h0) / e, 1.0, -(hz - h0) / e));
-  vec2 slopeRipple = nRipple.xz / max(nRipple.y, 0.28);
 
-  #endif
   float dist = length(cameraPosition - vWorld);
   float nearFade = 1.-smoothstep(3.,24.,dist);
 
@@ -205,7 +162,7 @@ export function createWater(opts: WaterOptions): WaterHandle {
       uFlowStrength: { value: 1 },
     },
     vertexShader: VERT,
-    fragmentShader: opts.mobile ? `#define MOBILE_WATER\n${FRAG}` : FRAG,
+    fragmentShader: `#define RIPPLE_SLOTS ${opts.mobile ? 5 : MAX_RIPPLES}\n${FRAG}`,
   };
 
   const mesh = new Reflector(new THREE.CircleGeometry(opts.radius, 96), {
@@ -223,16 +180,13 @@ export function createWater(opts: WaterOptions): WaterHandle {
   let cursor = 0;
   let next = 0;
   let refresh = true;
-  if (opts.mobile) {
-    // 缓存的是平面倒影，表面法线、水波和高光仍逐帧绘制。
-    // 水镜先写深度，避免遮挡区的石台和湖面重复着色。
-    mesh.renderOrder = -5;
-    mesh.getRenderTarget().texture.type = THREE.UnsignedByteType;
-    const reflect = mesh.onBeforeRender;
-    mesh.onBeforeRender = (...args) => {
-      if (refresh) reflect.apply(mesh, args);
-    };
-  }
+  // 保留上次平面倒影，表面法线、水波和月光仍逐帧绘制。
+  mesh.renderOrder = -5;
+  if (opts.mobile) mesh.getRenderTarget().texture.type = THREE.UnsignedByteType;
+  const reflect = mesh.onBeforeRender;
+  mesh.onBeforeRender = (...args) => {
+    if (refresh) reflect.apply(mesh, args);
+  };
 
   return {
     mesh,

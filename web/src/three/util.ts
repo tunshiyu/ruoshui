@@ -1,90 +1,29 @@
-/* 3D 舞台的公共工具：数学、缓动、噪声、画布与补间管理 */
 import * as THREE from "three";
+import { clamp, smooth } from "./math";
 
-export const TAU = Math.PI * 2;
-
-export const clamp = (x: number, lo = 0, hi = 1): number => Math.min(Math.max(x, lo), hi);
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-export const smooth = (t: number): number => {
-  const k = clamp(t);
-  return k * k * (3 - 2 * k);
-};
-export const easeOutCubic = (t: number): number => 1 - (1 - clamp(t)) ** 3;
-export const easeInCubic = (t: number): number => clamp(t) ** 3;
-export const easeOutExpo = (t: number): number => {
-  const k = clamp(t);
-  return k >= 1 ? 1 : 1 - 2 ** (-10 * k);
-};
-export const easeInOutCubic = (t: number): number => {
-  const k = clamp(t);
-  return k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-};
-export const easeOutBack = (t: number): number => {
-  const k = clamp(t);
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * (k - 1) ** 3 + c1 * (k - 1) ** 2;
-};
-/** 帧率无关的指数趋近 */
-export const damp = (cur: number, target: number, lambda: number, dt: number): number =>
-  lerp(cur, target, 1 - Math.exp(-lambda * dt));
-
-/** mulberry32：可复现的伪随机 */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function hash(n: number): number {
-  const s = Math.sin(n * 127.1) * 43758.5453123;
-  return s - Math.floor(s);
-}
-export function noise1(x: number): number {
-  const i = Math.floor(x);
-  const f = x - i;
-  const u = f * f * (3 - 2 * f);
-  return lerp(hash(i), hash(i + 1), u);
-}
-export function fbm1(x: number, oct = 4): number {
-  let amp = 0.5;
-  let sum = 0;
-  let norm = 0;
-  for (let i = 0; i < oct; i++) {
-    sum += amp * noise1(x);
-    norm += amp;
-    x *= 2.03;
-    amp *= 0.5;
-  }
-  return sum / norm;
-}
+export * from "./math";
 
 /** 与全站一致的楷体优先字体栈 */
 export const FONT = '"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","SimSun","Noto Serif SC",serif';
 
 export interface Canvas2D {
-  c: HTMLCanvasElement;
-  g: CanvasRenderingContext2D;
+  c: HTMLCanvasElement | OffscreenCanvas;
+  g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 }
 
 export function canvas2d(w: number, h: number): Canvas2D {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const g = c.getContext("2d");
+  const c = typeof document === "undefined" ? new OffscreenCanvas(w, h) : document.createElement("canvas");
+  if (c.width !== w) c.width = w;
+  if (c.height !== h) c.height = h;
+  const g = c.getContext("2d", { willReadFrequently: true });
   if (!g) throw new Error("2D canvas unavailable");
   return { c, g };
 }
 
 export function texFrom(
-  c: HTMLCanvasElement,
+  c: Canvas2D["c"],
   opts: { srgb?: boolean; repeat?: boolean } = {},
-): THREE.CanvasTexture {
+): THREE.CanvasTexture<Canvas2D["c"]> {
   const t = new THREE.CanvasTexture(c);
   if (opts.srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
   if (opts.repeat) {

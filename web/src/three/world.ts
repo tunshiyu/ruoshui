@@ -21,7 +21,6 @@ function createSky(moonDir: THREE.Vector3): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
-    depthTest: false,
     fog: false,
     uniforms: {
       uTop: { value: new THREE.Color("#080F17") },
@@ -57,7 +56,8 @@ function createSky(moonDir: THREE.Vector3): THREE.Mesh {
       }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(420, 40, 20), mat);
-  mesh.renderOrder = -10;
+  // 先由山、水和器物写入深度，天空只为未遮挡的位置计算月晕。
+  mesh.renderOrder = 10;
   mesh.frustumCulled = false;
   return mesh;
 }
@@ -498,7 +498,7 @@ export function createWorld(quality: Quality, fogColor: THREE.Color, fogDensity:
       emissive: quality === "low" ? "#787066" : "#000000",
     }),
   );
-  if (quality === "low") topPlate.renderOrder = -3;
+  topPlate.renderOrder = -3;
   topPlate.rotation.x = -Math.PI / 2;
   topPlate.position.y = 0.004;
   topPlate.receiveShadow = true;

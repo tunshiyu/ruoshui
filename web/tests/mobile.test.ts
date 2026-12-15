@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coveredHeight, MobileBudget, mobileRatio } from "../src/three/mobile";
+import { coveredHeight, desktopRatio, FrameBudget, MobileBudget, mobileRatio } from "../src/three/mobile";
 
 const layout = { width: 390, height: 844, panelHeight: 476, panelWidth: 0, stacked: true };
 
@@ -60,5 +60,34 @@ describe("手机舞台的清晰度和绘制范围", () => {
     expect(mobileRatio(b.level, 390, 844, 3)).toBeGreaterThan(1);
     advance(b, 60, 1150);
     expect(b.level).toBe(0);
+  });
+});
+
+describe("首页绘制预算", () => {
+  it.each([60, 90, 120, 144])("在 %i Hz 屏幕上保留约 60 帧，避免重复绘制", (hz) => {
+    const budget = new FrameBudget();
+    let renders = 0;
+    for (let i = 0; i < hz * 3; i++) if (budget.due((i * 1000) / hz, 60)) renders++;
+    expect(renders).toBeGreaterThanOrEqual(179);
+    expect(renders).toBeLessThanOrEqual(181);
+  });
+  it("弹窗降频不拖慢后续操作，切换后台再返回也不追帧", () => {
+    const b = new FrameBudget();
+    expect(b.due(0, 10)).toBe(true);
+    expect(b.due(16, 10)).toBe(false);
+    expect(b.due(17, 60)).toBe(true);
+    expect(b.due(23, 60)).toBe(false);
+    expect(b.due(19000, 60)).toBe(true);
+    expect(b.due(19001, 60)).toBe(false);
+    b.reset();
+    expect(b.due(19002, 60)).toBe(true);
+  });
+  it("普通屏维持原生尺寸，高分屏限制离屏像素开销", () => {
+    expect(desktopRatio(1920, 1080, 1, false)).toBe(1);
+    expect(desktopRatio(1366, 768, 2, false)).toBe(1.75);
+    for (const economy of [true, false]) {
+      const ratio = desktopRatio(3840, 2160, 2, economy);
+      expect(3840 * 2160 * ratio ** 2).toBeLessThanOrEqual(economy ? 2_100_001 : 3_700_001);
+    }
   });
 });
