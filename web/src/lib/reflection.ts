@@ -1,3 +1,4 @@
+import { respectDistance } from "../core/contextual";
 import type { ArchivedReading, Review } from "./storage";
 
 // 回观约定按设备本地日历计算。跨夏令时也保持同一个日历日期。
@@ -35,6 +36,8 @@ const prompts: Record<string, string[]> = {
   决策: ["如果暂缓决定，会付出什么代价？", "我可能忽略了什么？", "怎样先做一次可以撤回的尝试？"],
 };
 export function followPrompts(item: ArchivedReading) {
+  if (respectDistance([item.question, item.context?.situation, item.context?.background].join("，")))
+    return ["想发消息时，怎样让自己缓一缓？", "我能怎样照顾好自己的情绪？", "怎样把注意力放回自己的生活？"];
   const options = prompts[item.category] ?? prompts.决策;
   const focus = item.context?.priorities?.[0];
   return focus ? [`如果优先考虑「${focus}」，第一步怎么做？`, ...options.slice(1)] : options;

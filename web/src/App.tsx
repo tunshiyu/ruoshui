@@ -215,6 +215,7 @@ export default function App() {
     const data = withInquiry(
       localFuse(profile, q.question, q.category, q.method, attemptNo, new Date()),
       q.context,
+      q.question,
     );
     setQuestion(q.question);
     setCategory(q.category);

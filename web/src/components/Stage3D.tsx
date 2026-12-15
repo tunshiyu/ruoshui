@@ -351,7 +351,11 @@ export function Stage3DView({
     }
     const hkey = fnv1a(`${person.key}|${q}|${cat}`).toString(36);
     const attempt = nextAttempt(hkey);
-    const data = withInquiry(localFuse(person, q, cat, m, attempt, new Date()), context);
+    const data = withInquiry(
+      localFuse(person, q, cat, m, attempt, new Date()),
+      context,
+      q === DAILY_QUESTION ? "" : q,
+    );
     inquiry.setMode(null);
     pendingQuestion.current = null;
     const item = archiveOf({ data, engine: "local", aiText: "", fallbackReason: "" }, q, person.mbti);
@@ -716,7 +720,7 @@ export function Stage3DView({
             <h1 className="s3-q s3-q-result">「{question}」</h1>
             <div className="s3-verdict">
               <b>{reading.verdict.word}</b>
-              <span>{reading.verdict.sub}</span>
+              <span>{reading.guidance?.sub ?? reading.verdict.sub}</span>
             </div>
             <p className="s3-line">{reading.guidance?.line ?? reading.verdict.line}</p>
             <AIReading

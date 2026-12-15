@@ -21,7 +21,8 @@ export function buildReportText(r: ReportInput): string {
   L.push(
     `分类:${d.meta.category} · 人格:${r.mbti}(${mb.title}) · 判词:${d.verdict.word} · 势:${d.tide.val} 机:${d.moment.val} 己:${d.self.val}`,
   );
-  L.push(`${d.verdict.sub}——${d.verdict.line}`);
+  L.push(`${d.guidance?.sub ?? d.verdict.sub}——${d.guidance?.line ?? d.verdict.line}`);
+  if (d.guidance) L.push(`宜 · ${d.guidance.favor}　忌 · ${d.guidance.avoid}`);
   L.push("");
   L.push(`[三卦] ${d.guas.map((g) => `${g.pos}·${g.label}:${g.gua.name}`).join(" | ")}`);
   L.push("");

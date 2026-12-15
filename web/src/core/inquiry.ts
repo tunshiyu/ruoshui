@@ -1,3 +1,4 @@
+import { contextualAdvice, inferredCategory, respectDistance } from "./contextual";
 import { detectCategory } from "./engine";
 import type { Category, InquiryContext, Reading } from "./types";
 
@@ -136,6 +137,9 @@ function separateIssues(q: string) {
   return distinct.size > 1 ? parts : [];
 }
 
+export function suggestCategory(text: string) {
+  return inferredCategory(text, detectCategory(text));
+}
 export type Step = "topic" | "situation" | "priority" | "review";
 export function analyzeQuestion(text: string, category: Category) {
   const q = text.trim();
@@ -151,7 +155,7 @@ export function analyzeQuestion(text: string, category: Category) {
   const topic = issues.length > 1 || needsTopic(core);
   const steps: Step[] = [];
   if (topic) steps.push("topic");
-  if (!topic) {
+  if (!topic && !respectDistance(q)) {
     const time =
       /本周|今年|明年|这周|下周|本月|下月|下个月|今天|明天|[一二两三四五六七八九十\d]+(?:个)?(?:天|年|周|月|日|小时)/.test(
         q,
@@ -174,70 +178,23 @@ export function analyzeQuestion(text: string, category: Category) {
   return { core, background, issues, steps };
 }
 
-// 把判词落到用户确认过的取舍上，不从自由文本猜测立场或替用户下决定。
-function decisionLine(d: Reading, focus: string) {
-  if (!focus) return d.verdict.line;
-  switch (d.verdict.word) {
-    case "宜进":
-      return `可以先往前走一步。先确认「${focus}」能否达到你的要求，再做承诺。`;
-    case "宜试":
-      return `给自己一次能回头的尝试，用实际体验检验「${focus}」是否如你所愿。`;
-    case "宜守":
-      return `先保留现有选择。等有证据表明另一条路在「${focus}」上更合适，再考虑改变。`;
-    case "宜缓":
-      return `给自己定个复盘日期，等「${focus}」有了更具体的依据再决定。`;
-    case "宜改":
-      return `换个做法。以「${focus}」为条件，看看有没有被忽略的第三种选择。`;
-    default:
-      return d.verdict.line;
-  }
-}
-
-export function withInquiry(d: Reading, context?: InquiryContext): Reading {
-  if (!context || !(context.situation || context.priorities?.length || context.background)) return d;
-  const domain = domains[d.meta.category];
-  const situation = context.situation?.trim();
-  const priorities = context.priorities ?? [];
-  const actions: string[] = [];
-  if (situation)
-    actions.push(
-      Object.hasOwn(domain.situations, situation)
-        ? domain.situations[situation]
-        : "对照你写下的处境，分开列出已确认的事实和还需核实的猜测。",
-    );
-  for (const key of priorities) {
-    if (Object.hasOwn(domain.priorities, key)) actions.push(domain.priorities[key]);
-  }
-  if (context.background && actions.length < 2)
-    actions.push("从补充说明里圈出一个最难改变的条件，写下它变化时你会怎样调整计划。");
-  const focus = priorities.join("、");
-  const favor =
-    priorities.length === 2
-      ? "给两项条件各定一条最低要求"
-      : focus
-        ? `写下「${focus}」的最低要求`
-        : d.meta.category === "感情"
-          ? "把自己的愿望和对方的回应分开看"
-          : "把已知事实和担心的结果分开";
-  const avoid =
-    priorities.length === 2
-      ? `只比较「${priorities[0]}」，忽略「${priorities[1]}」`
-      : focus
-        ? `为一时方便放弃「${focus}」`
-        : d.meta.category === "感情"
-          ? "替对方猜测心意或越过明确的边界"
-          : "把尚未证实的猜想当成事实";
-  const line = decisionLine(d, focus);
+// 用确认后的主问做情境解释。卦象、原判词和公开卦签始终独立于私密补充。
+export function withInquiry(d: Reading, context?: InquiryContext, question = ""): Reading {
+  const hasContext = !!(context?.situation || context?.priorities?.length || context?.background);
+  if (!question.trim() && !hasContext) return d;
+  const { acts, reason, ...advice } = contextualAdvice(d, question, context ?? {}, domains[d.meta.category]);
+  const chain = d.chain.map((step) =>
+    step.tag === "断"
+      ? {
+          ...step,
+          text: `卦势「${d.tide.val}」、时机「${d.moment.val}」，卦意为「${d.verdict.word} · ${d.verdict.sub}」。`,
+        }
+      : step,
+  );
   return {
     ...d,
-    guidance: { context, publicActs: d.acts, line, favor, avoid },
-    acts: [...actions, d.acts[0], d.acts[2], d.acts[1]].slice(0, 3),
-    chain: [
-      ...d.chain,
-      {
-        tag: "问",
-        text: focus ? line : "以下行动建议结合了你确认的处境或补充说明。",
-      },
-    ],
+    acts,
+    guidance: { ...advice, context: hasContext ? context : undefined, publicActs: d.acts },
+    chain: [...chain, { tag: "问", text: reason }],
   };
 }

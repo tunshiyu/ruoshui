@@ -240,7 +240,7 @@ export function buildBrief(
   const mb = MBTI_PROFILES[profile.mbti] || MBTI_PROFILES.ENTP;
   return {
     所问: question,
-    ...(d.guidance
+    ...(d.guidance?.context
       ? {
           问事背景: {
             处境或心愿: d.guidance.context.situation,

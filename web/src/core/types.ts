@@ -166,7 +166,8 @@ export interface Reading {
   acts: string[];
   meta: ReadingMeta;
   guidance?: {
-    context: InquiryContext;
+    context?: InquiryContext;
+    sub: string;
     publicActs: string[];
     line: string;
     favor: string;

@@ -171,7 +171,7 @@ export function archiveOf(r: PersistableResult, question: string, mbti: MbtiCode
     engine: r.engine,
     aiText: r.aiText || "",
     reason: r.fallbackReason || "",
-    verdict: d.verdict,
+    verdict: d.guidance ? { ...d.verdict, sub: d.guidance.sub, line: d.guidance.line } : d.verdict,
     tide: d.tide,
     moment: d.moment,
     self: d.self,

@@ -1,6 +1,12 @@
 import { useCallback, useState } from "react";
-import { detectCategory } from "../core/engine";
-import { analyzeQuestion, categories, domains, needsTopic, type Step } from "../core/inquiry";
+import {
+  analyzeQuestion,
+  categories,
+  domains,
+  needsTopic,
+  type Step,
+  suggestCategory,
+} from "../core/inquiry";
 import type { Category, Inquiry, InquiryContext } from "../core/types";
 import { useEscape } from "../lib/useEscape";
 import { StageIcon } from "./StageIcon";
@@ -9,7 +15,7 @@ export function useInquiry() {
   const [question, setQuestion] = useState("");
   const [chosen, setChosen] = useState<Category | null>(null);
   const [mode, setMode] = useState<"ideas" | "guide" | null>(null);
-  const category = chosen ?? detectCategory(question);
+  const category = chosen ?? suggestCategory(question);
   const analysis = analyzeQuestion(question, category);
   const guide = !!question.trim() && analysis.steps.length > 0;
   function update(value: string) {
@@ -91,7 +97,7 @@ export function InquiryPanel({ model, blocked = false, needProfile = false, onCo
     : general
       ? categories.map((c) => domains[c].topics[0])
       : domain.topics;
-  const reviewCategory = detectCategory(question);
+  const reviewCategory = suggestCategory(question);
   const changeDomain = !chosen && reviewCategory !== "决策" && reviewCategory !== category;
   const canConfirm =
     !!question.trim() &&
@@ -121,7 +127,7 @@ export function InquiryPanel({ model, blocked = false, needProfile = false, onCo
   }
   function chooseTopic(value: string) {
     const next = value.trim();
-    const detected = detectCategory(next);
+    const detected = suggestCategory(next);
     const cat = chosen ?? (general || selectingIssue || detected !== "决策" ? detected : category);
     setCategory(cat);
     if (selectingIssue && needsTopic(next)) {

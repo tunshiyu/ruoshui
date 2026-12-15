@@ -37,7 +37,7 @@ export interface ResultBrief {
 export function briefOfReading(d: Reading): ResultBrief {
   return {
     word: d.verdict.word,
-    sub: d.verdict.sub,
+    sub: d.guidance?.sub ?? d.verdict.sub,
     line: d.guidance?.line ?? d.verdict.line,
     yi: d.guidance?.favor ?? favorText(d.meta.category),
     ji: d.guidance?.avoid ?? avoidText(d.meta.category),
