@@ -1,6 +1,7 @@
 /* 本地存储：档案、起课次数、占卜档案（v2 完整存档） */
 import { MBTI_ORDER } from "../core/data/mbti";
 import type { BirthInput, InquiryContext, MbtiCode, Reading, Stance, Triad } from "../core/types";
+import type { FollowGrant } from "./ai";
 import { fmtDate } from "./util";
 
 const PROFILE_KEY = "xh_profile";
@@ -63,7 +64,21 @@ export function nextAttempt(key: string): number {
 
 /* ---------------- 占卜档案 ---------------- */
 /** v2 完整存档；v1 只有摘要（旧版本留下，字段缺失） */
+export interface Reflection {
+  choice: string;
+  outcome: string;
+  helpful: string;
+  insight: string;
+  date: string;
+}
+export interface Review {
+  due: string;
+  reflection?: Reflection;
+}
 export interface ArchivedReading {
+  review?: Review;
+  followGrant?: FollowGrant;
+  followAnswer?: { question: string; answer: string };
   v?: number;
   id: number;
   time: string;
@@ -101,28 +116,34 @@ export function readHistory(): ArchivedReading[] {
   }
 }
 
-/** 写满则逐条丢弃最旧的；只剩一条还写不进时，剥掉体积最大的 aiText 再试 */
-export function writeHistory(list: ArchivedReading[]): void {
-  const arr = list.slice(0, HIST_MAX);
-  while (true) {
-    try {
-      localStorage.setItem(HIST_KEY, JSON.stringify(arr));
-      return;
-    } catch {
-      /* 继续瘦身 */
-    }
-    if (!arr.length) return;
-    if (arr.length === 1) {
-      const slim = [{ ...arr[0], aiText: "" }];
-      try {
-        localStorage.setItem(HIST_KEY, JSON.stringify(slim));
-      } catch {
-        /* 实在写不进就放弃，不打断占卜 */
-      }
-      return;
-    }
-    arr.pop();
+export const HISTORY_CHANGED = "ruoshui:history";
+function persist(list: ArchivedReading[]): boolean {
+  try {
+    localStorage.setItem(HIST_KEY, JSON.stringify(list));
+    if (typeof window !== "undefined") window.dispatchEvent(new Event(HISTORY_CHANGED));
+    return true;
+  } catch {
+    return false;
   }
+}
+
+/** 额外保留已约定日期或写下复盘的卦档，绝不为腾出空间而抹掉回观。 */
+export function writeHistory(list: ArchivedReading[]): boolean {
+  let count = 0;
+  const keep = list.filter((item) => item.review || ++count <= HIST_MAX);
+  return persist(keep);
+}
+
+export function patchArchive(
+  id: number,
+  patch: Pick<ArchivedReading, "review" | "followAnswer" | "followGrant">,
+): boolean {
+  const list = readHistory();
+  const item = list.find((x) => x.id === id);
+  if (!item) return false;
+  if (patch.followAnswer && item.followAnswer) return false;
+  Object.assign(item, patch);
+  return persist(list);
 }
 
 export interface PersistableResult {
@@ -170,26 +191,31 @@ export function archiveOf(r: PersistableResult, question: string, mbti: MbtiCode
   };
 }
 
-export function saveHistoryEntry(item: ArchivedReading): void {
+export function saveHistoryEntry(item: ArchivedReading): boolean {
   const list = readHistory();
   list.unshift(item);
-  writeHistory(list);
+  return writeHistory(list);
 }
 
 /** AI 断语是异步的：回来后补写进同一条档案 */
-export function patchHistoryEngine(histId: number | undefined, r: PersistableResult): void {
-  if (!histId) return;
+export function patchHistoryEngine(
+  histId: number | undefined,
+  r: PersistableResult,
+  grant?: FollowGrant,
+): boolean {
+  if (!histId) return false;
   const list = readHistory();
   const hit = list.find((x) => x.id === histId);
-  if (!hit) return;
+  if (!hit) return false;
   hit.engine = r.engine;
   hit.aiText = r.aiText || "";
   hit.reason = r.fallbackReason || "";
-  writeHistory(list);
+  if (grant && !hit.followAnswer) hit.followGrant = grant;
+  return persist(list);
 }
 
-export function deleteHistoryEntry(id: number): void {
-  writeHistory(readHistory().filter((x) => x.id !== id));
+export function deleteHistoryEntry(id: number): boolean {
+  return writeHistory(readHistory().filter((x) => x.id !== id));
 }
 
 /** v1/v2 两种格式统一取出可展示的判词 */

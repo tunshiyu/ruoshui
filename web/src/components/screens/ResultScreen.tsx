@@ -9,6 +9,7 @@ import { engineTagText } from "../../lib/result";
 import { fmtDate } from "../../lib/util";
 import { AIReading } from "../AIReading";
 import { InquirySummary } from "../InquiryPanel";
+import { FollowUp, ReviewPanel } from "../Notebook";
 import { RebuttalSeat } from "../RebuttalSeat";
 import { Acts, ChainList, GuaCards, HexFigure, ResultBrief, Sections, TriadBlock } from "../reading";
 import type { UiProfile } from "./ProfileScreen";
@@ -70,6 +71,7 @@ export function ResultScreen(props: Props) {
           onSettings={props.onOpenSettings}
           onUseLocal={props.onUseLocal}
         />
+        <FollowUp id={r.histId} />
         <InquirySummary context={d.guidance?.context} />
       </ResultBrief>
 
@@ -107,6 +109,7 @@ export function ResultScreen(props: Props) {
         </div>
       </div>
 
+      <ReviewPanel id={r.histId} />
       <div className="res-foot">
         <button className="btn" type="button" onClick={props.onAgain}>
           再推一课

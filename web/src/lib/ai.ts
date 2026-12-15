@@ -103,7 +103,15 @@ export function aiReady(cfg: AiConfig, quota: AiQuota): { ok: boolean; reason: A
   return { ok: true, reason: "" };
 }
 
+/** 由代理签发，与本次解读绑定。旧版代理没有此字段。 */
+export interface FollowGrant {
+  basis: Record<string, unknown>;
+  signature: string;
+  id: string;
+}
+
 interface ProxyEnvelope {
+  followUp?: FollowGrant;
   remaining?: number;
   limit?: number;
   model?: string;
@@ -281,10 +289,21 @@ export function buildBrief(
 export async function aiInterpret(
   cfg: AiConfig,
   brief: Record<string, unknown>,
-): Promise<{ text: string; quota: Partial<AiQuota> }> {
-  const { data, quota } = await proxyRequest(cfg, { brief });
+): Promise<{ text: string; quota: Partial<AiQuota>; followUp?: FollowGrant }> {
+  const { data, quota } = await proxyRequest(cfg, { brief, wantFollowUp: true });
   const text = (data.text || "").trim();
   if (!text) throw new AiError("代理未返回断语正文", "empty");
+  return { text, quota, followUp: data.followUp };
+}
+
+export async function askFollowUp(cfg: AiConfig, grant: FollowGrant, question: string) {
+  const value = question.trim();
+  if (!value || value.length > 80) throw new AiError("请在 80 字内写下追问", "bad_follow");
+  const { data, quota } = await proxyRequest(cfg, {
+    followUp: { id: grant.id, basis: grant.basis, signature: grant.signature, question: value },
+  });
+  const text = data.text?.trim();
+  if (!text) throw new AiError("未收到回答，请稍后重试", "empty");
   return { text, quota };
 }
 

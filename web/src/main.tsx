@@ -3,6 +3,7 @@ import App from "./App";
 import "./styles.css";
 import "./moon.css";
 import "./inquiry.css";
+import "./notebook.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("缺少 #root 挂载点");

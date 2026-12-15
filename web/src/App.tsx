@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Masthead, SiteFoot, SiteHead, Steps, Toast } from "./components/Chrome";
 import { HistoryDrawer } from "./components/HistoryDrawer";
+import { Notebook } from "./components/Notebook";
 import { SettingsModal } from "./components/SettingsModal";
 import { SharedScreen } from "./components/SharedScreen";
 import { ShareModal } from "./components/ShareModal";
@@ -153,7 +154,11 @@ export default function App() {
       }
       const t0 = Date.now();
       try {
-        const { text, quota: q } = await aiInterpret(
+        const {
+          text,
+          quota: q,
+          followUp,
+        } = await aiInterpret(
           cfg,
           buildBrief(
             res.data,
@@ -164,10 +169,9 @@ export default function App() {
           ),
         );
         if (q) mergeQuota(q);
-        if (token !== tokenRef.current) return;
         const next: ResultState = { ...res, engine: "ai", aiText: text, ms: Date.now() - t0 };
-        setResult(next);
-        patchHistoryEngine(next.histId, next);
+        if (token === tokenRef.current) setResult(next);
+        if (!patchHistoryEngine(next.histId, next, followUp)) toast("未能更新卦档，请检查本机存储。");
       } catch (err) {
         if (token !== tokenRef.current) return;
         const e = err as Error & { code?: string };
@@ -182,7 +186,7 @@ export default function App() {
         patchHistoryEngine(next.histId, next);
       }
     },
-    [cfg, quota, profile, question, category, mergeQuota],
+    [cfg, quota, profile, question, category, mergeQuota, toast],
   );
 
   /* ---------------- 流程 ---------------- */
@@ -226,7 +230,7 @@ export default function App() {
 
     /* 先落档，AI 断语回来后再补写 */
     const item: ArchivedReading = archiveOf(base, question, profile.mbti);
-    saveHistoryEntry(item);
+    if (!saveHistoryEntry(item)) toast("未能保存卦档，请检查本机存储。");
     const withId: ResultState = { ...base, histId: item.id };
 
     setRitual(null);
@@ -319,9 +323,19 @@ export default function App() {
     );
   }
 
+  const notebookProps = {
+    cfg,
+    quota,
+    onQuota: mergeQuota,
+    toast,
+    onSettings: () => {
+      setHistoryOpen(false);
+      setSettingsOpen(true);
+    },
+  };
   if (stage3d) {
     return (
-      <>
+      <Notebook {...notebookProps}>
         <Stage3DView
           blocked={settingsOpen || historyOpen || !!share3d}
           profile={profile}
@@ -353,102 +367,104 @@ export default function App() {
           toast={toast}
         />
         <Toast message={toastMsg} />
-      </>
+      </Notebook>
     );
   }
 
   return (
-    <div className="app">
-      <svg className="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="deckle" x="-15%" y="-15%" width="130%" height="130%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.014 0.085"
-            numOctaves="3"
-            seed="11"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="7"
-            xChannelSelector="R"
-            yChannelSelector="G"
-          />
-        </filter>
-      </svg>
+    <Notebook {...notebookProps}>
+      <div className="app">
+        <svg className="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+          <filter id="deckle" x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.014 0.085"
+              numOctaves="3"
+              seed="11"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="7"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </svg>
 
-      <h1 className="sr-only">上善若水 · 象数推理台</h1>
-      <Masthead />
-      <SiteHead
-        engineLabel={engineButtonLabel(cfg, quota)}
-        onOpenEngine={() => setSettingsOpen(true)}
-        onOpenHistory={() => setHistoryOpen(true)}
-        onOpen3D={enter3D}
-      />
-      <Steps active={SCREEN_INDEX[screen]} />
+        <h1 className="sr-only">上善若水 · 象数推理台</h1>
+        <Masthead />
+        <SiteHead
+          engineLabel={engineButtonLabel(cfg, quota)}
+          onOpenEngine={() => setSettingsOpen(true)}
+          onOpenHistory={() => setHistoryOpen(true)}
+          onOpen3D={enter3D}
+        />
+        <Steps active={SCREEN_INDEX[screen]} />
 
-      <main>
-        <ProfileScreen
-          active={screen === "profile"}
-          initial={profile}
-          brief={brief}
-          onConfirm={onConfirmProfile}
+        <main>
+          <ProfileScreen
+            active={screen === "profile"}
+            initial={profile}
+            brief={brief}
+            onConfirm={onConfirmProfile}
+            toast={toast}
+          />
+          <AskScreen
+            active={screen === "ask"}
+            blocked={historyOpen || settingsOpen || shareOpen}
+            brief={brief}
+            onEditProfile={() => setScreen("profile")}
+            onCast={onCast}
+            toast={toast}
+          />
+          {screen === "ritual" && ritual && profile && (
+            <RitualScreen key={ritual.token} data={ritual.data} method={method} onDone={onRitualDone} />
+          )}
+          {screen === "result" && result && profile && (
+            <ResultScreen
+              result={result}
+              question={question}
+              profile={profile}
+              method={method}
+              attempt={attempt}
+              cfg={cfg}
+              quota={quota}
+              onAgain={onAgain}
+              onReask={() => setScreen("ask")}
+              onCopy={onCopy}
+              onShare={() => setShareOpen(true)}
+              onRetryAI={onRetryAI}
+              onUseLocal={onUseLocal}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
+          )}
+        </main>
+
+        <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} toast={toast} />
+
+        <SettingsModal
+          open={settingsOpen}
+          cfg={cfg}
+          quota={quota}
+          onClose={() => setSettingsOpen(false)}
+          onSave={onSaveSettings}
+          onQuota={mergeQuota}
           toast={toast}
         />
-        <AskScreen
-          active={screen === "ask"}
-          blocked={historyOpen || settingsOpen || shareOpen}
-          brief={brief}
-          onEditProfile={() => setScreen("profile")}
-          onCast={onCast}
+
+        <ShareModal
+          open={shareOpen}
+          data={result?.data ?? null}
+          question={question}
+          onClose={() => setShareOpen(false)}
           toast={toast}
         />
-        {screen === "ritual" && ritual && profile && (
-          <RitualScreen key={ritual.token} data={ritual.data} method={method} onDone={onRitualDone} />
-        )}
-        {screen === "result" && result && profile && (
-          <ResultScreen
-            result={result}
-            question={question}
-            profile={profile}
-            method={method}
-            attempt={attempt}
-            cfg={cfg}
-            quota={quota}
-            onAgain={onAgain}
-            onReask={() => setScreen("ask")}
-            onCopy={onCopy}
-            onShare={() => setShareOpen(true)}
-            onRetryAI={onRetryAI}
-            onUseLocal={onUseLocal}
-            onOpenSettings={() => setSettingsOpen(true)}
-          />
-        )}
-      </main>
 
-      <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} toast={toast} />
-
-      <SettingsModal
-        open={settingsOpen}
-        cfg={cfg}
-        quota={quota}
-        onClose={() => setSettingsOpen(false)}
-        onSave={onSaveSettings}
-        onQuota={mergeQuota}
-        toast={toast}
-      />
-
-      <ShareModal
-        open={shareOpen}
-        data={result?.data ?? null}
-        question={question}
-        onClose={() => setShareOpen(false)}
-        toast={toast}
-      />
-
-      <Toast message={toastMsg} />
-      <SiteFoot />
-    </div>
+        <Toast message={toastMsg} />
+        <SiteFoot />
+      </div>
+    </Notebook>
   );
 }

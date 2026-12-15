@@ -24,6 +24,7 @@ import { type Phase, Stage3D } from "../three/stage";
 import { AIReading } from "./AIReading";
 import { IdeasButton, InquiryPanel, InquirySummary, useInquiry } from "./InquiryPanel";
 import { MusicPlayer } from "./MusicPlayer";
+import { DueBadge, FollowUp, ReviewPanel } from "./Notebook";
 import { ProfileModal } from "./ProfileModal";
 import { SoundToggle } from "./SoundToggle";
 import { StageIcon } from "./StageIcon";
@@ -215,7 +216,7 @@ export function Stage3DView({
                       // 存储受限时由页面状态记录。
                     }
                   }
-                  saveHistoryEntry(item);
+                  if (!saveHistoryEntry(item)) toast("未能保存卦档，请检查本机存储。");
                 }
                 chime = window.setTimeout(() => sound.play("bell"), 180);
               }
@@ -254,7 +255,7 @@ export function Stage3DView({
       stage?.dispose();
       stageRef.current = null;
     };
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     const stage = stageRef.current,
@@ -430,7 +431,11 @@ export function Stage3DView({
     if (!aiReady(cfg, quota).ok) return onOpenSettings();
     setAi({ state: "pending", text: "", reason: "" });
     try {
-      const { text, quota: patch } = await aiInterpret(
+      const {
+        text,
+        quota: patch,
+        followUp,
+      } = await aiInterpret(
         cfg,
         buildBrief(
           reading,
@@ -442,7 +447,14 @@ export function Stage3DView({
       );
       if (patch) onQuota(patch);
       if (activeReading.current === reading) setAi({ state: "done", text, reason: "" });
-      patchHistoryEngine(histId, { data: reading, engine: "ai", aiText: text, fallbackReason: "", histId });
+      if (
+        !patchHistoryEngine(
+          histId,
+          { data: reading, engine: "ai", aiText: text, fallbackReason: "", histId },
+          followUp,
+        )
+      )
+        toast("未能更新卦档，请检查本机存储。");
     } catch (err) {
       if (err instanceof AiError && err.code === "quota") onQuota({ remaining: 0 });
       if (activeReading.current === reading)
@@ -450,6 +462,9 @@ export function Stage3DView({
     }
   }
 
+  function expandNotebook() {
+    if (window.matchMedia("(max-width: 900px)").matches) setSheet("full");
+  }
   const hoverText = useMemo(() => {
     if (!reading || !hover) return "";
     if (hover.kind === "line") {
@@ -517,6 +532,7 @@ export function Stage3DView({
           <button className="s3-tool" type="button" aria-label="卦档" onClick={onOpenHistory}>
             <StageIcon name="book" />
             <span>卦档</span>
+            <DueBadge />
           </button>
         </div>
       </header>
@@ -705,6 +721,7 @@ export function Stage3DView({
               onGenerate={askAI}
               onSettings={onOpenSettings}
             />
+            <FollowUp key={histId} id={histId} expand={expandNotebook} />
             <InquirySummary context={reading.guidance?.context} />
             <div className="s3-triad">
               <span>势 · {reading.tide.val}</span>
@@ -727,6 +744,7 @@ export function Stage3DView({
                 <li key={a}>{a}</li>
               ))}
             </ol>
+            <ReviewPanel key={`review-${histId}`} id={histId} expand={expandNotebook} />
             <h2 className="s3-acts-head">观 象 释 卦</h2>
             <div className="s3-guas">
               {reading.guas.map((g) => (

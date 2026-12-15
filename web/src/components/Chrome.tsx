@@ -1,6 +1,7 @@
 /* 页面骨架：侧栏题字、顶栏、步骤条、页脚 —— 纯静态，结构与原 HTML 一致 */
 import { Fragment } from "react";
 import { MusicPlayer } from "./MusicPlayer";
+import { DueBadge } from "./Notebook";
 import { SoundToggle } from "./SoundToggle";
 
 export function Masthead() {
@@ -85,6 +86,7 @@ export function SiteHead({
         <button className="btn" type="button" title="占卜档案" onClick={onOpenHistory}>
           <span className="lbl-full">占卜档案</span>
           <span className="lbl-short">档案</span>
+          <DueBadge />
         </button>
       </div>
     </header>

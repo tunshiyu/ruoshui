@@ -1,0 +1,338 @@
+/* 回观与再问 · 墨色水面和卦档纸面共用一套尺寸 */
+.nb {
+  --accent: #895326;
+  --subtle: #635c50;
+  --border: 1px solid #8b683b4a;
+  --glaze: #fff8e95e;
+  --active: #dec89c66;
+  --mark: #a13d2a;
+  --fg: #213b3c;
+  --button: #193b3f;
+  --button-text: #fff1d6;
+  font: 15px / 1.65 var(--serif, serif);
+  text-align: left;
+  color: var(--fg);
+  margin: 16px 0;
+  border: var(--border);
+  border-radius: 9px;
+  background: var(--glaze);
+  overflow-wrap: anywhere;
+}
+.s3-result .nb,
+#history-detail .nb {
+  --accent: #ecd193;
+  --subtle: #bacccc;
+  --border: 1px solid #bcceca40;
+  --glaze: #17354273;
+  --active: #d6b97928;
+  --mark: #ffaf90;
+  --fg: #f2ebdd;
+  --button: linear-gradient(108deg, #f4dcaa, #d8b878);
+  --button-text: #132935;
+}
+.nb button,
+.nb-filters button {
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  min-height: 44px;
+  border: none;
+}
+.nb button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.nb .nb-toggle {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  min-height: 54px;
+  color: var(--accent);
+  padding: 6px 13px;
+}
+.nb-toggle svg {
+  flex: none;
+}
+.nb-toggle b {
+  font-weight: 500;
+  letter-spacing: 0.07em;
+}
+.nb-toggle small {
+  margin-left: auto;
+  text-align: right;
+  font-size: 12px;
+  color: var(--subtle);
+}
+.nb-toggle i {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 3px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.25s;
+}
+.nb-toggle[aria-expanded="true"] i {
+  transform: rotate(225deg);
+  margin-bottom: -3px;
+}
+.nb[data-due="true"] .nb-toggle b {
+  color: var(--mark);
+}
+.nb-inner {
+  margin: 0 clamp(12px, 1.2vw, 18px);
+  padding: 14px 0;
+  border-top: var(--border);
+}
+.nb .nb-caption {
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  margin: 0 0 12px;
+  color: inherit;
+}
+.nb .nb-small,
+.nb .nb-error {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--subtle);
+  margin: 12px 0;
+}
+.nb .nb-error {
+  color: var(--mark);
+}
+.nb .nb-prompts button {
+  width: 100%;
+  display: block;
+  border-bottom: var(--border);
+  font-size: 14px;
+  text-align: left;
+  color: var(--fg);
+  padding: 7px 1.35em 7px 5px;
+  position: relative;
+}
+.nb-prompts button::after {
+  content: "↗";
+  position: absolute;
+  right: 4px;
+  color: var(--accent);
+}
+.nb .nb-field {
+  display: block;
+  font-weight: 400;
+  margin-top: 13px;
+  color: inherit;
+}
+.nb-field span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.nb-field small {
+  font-size: 12px;
+  color: var(--subtle);
+}
+.nb .nb-field :is(textarea, input) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  resize: vertical;
+  font: 16px / 1.6 var(--serif, serif);
+  background: var(--glaze);
+  color: var(--fg);
+  padding: 8px 10px;
+  border: var(--border);
+  border-radius: 6px;
+}
+.nb-field textarea::placeholder {
+  font-size: 14px;
+  color: var(--subtle);
+}
+.nb-field textarea:focus,
+.nb-field input:focus {
+  outline: 1px solid var(--accent);
+}
+.s3-result .nb-field input {
+  color-scheme: dark;
+}
+.nb .nb-primary {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  background: var(--button);
+  color: var(--button-text);
+  border-radius: 6px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+.nb .nb-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.nb .nb-dates button {
+  border: var(--border);
+  border-radius: 6px;
+  padding: 8px 0;
+  font-size: 16px;
+  letter-spacing: 0.07em;
+}
+.nb-dates small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--subtle);
+}
+.nb button[aria-pressed="true"],
+.nb button:enabled:hover:not(.nb-primary) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--active);
+}
+.nb .nb-links {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: -10px;
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.nb .nb-reply h4 {
+  color: var(--accent);
+  font-weight: 500;
+  margin: 0 0 5px;
+}
+.nb .nb-reply p {
+  margin: 0 0 12px;
+  color: inherit;
+  white-space: pre-wrap;
+  line-height: 1.85;
+  text-align: left;
+}
+.nb blockquote {
+  margin: 0;
+  border-left: 2px solid var(--accent);
+  padding-left: 12px;
+  font-size: 14px;
+  color: var(--subtle);
+}
+.nb-filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  padding: 0 14px;
+  border-bottom: 1px solid #82633144;
+}
+.nb-filters button {
+  font-size: 14px;
+  color: var(--ink-soft);
+  border-bottom: 2px solid transparent;
+}
+.nb-filters button[aria-pressed="true"] {
+  color: #9a3925;
+  border-color: #b84432;
+}
+.nb-state {
+  font: 13px / 1.6 var(--serif, serif);
+  color: #7c5525;
+  margin-bottom: 4px;
+}
+.nb-state[data-due="true"] {
+  color: #a0321c;
+}
+.nb-state[data-due="true"]::before {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+.s3-tool[aria-label="卦档"],
+.head-actions button[title="占卜档案"] {
+  position: relative;
+}
+.review-count {
+  background: #af402b;
+  color: #fff4de;
+  position: absolute;
+  top: 0;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  border-radius: 12px;
+  text-align: center;
+  font: 11px / 17px system-ui;
+  padding: 0 4px;
+  box-shadow: 0 0 0 1px #dfc0938a;
+}
+@media (max-width: 500px) {
+  .nb .nb-toggle {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .nb .nb-toggle b {
+    letter-spacing: 0.02em;
+    font-size: 14px;
+  }
+  .nb .nb-toggle small {
+    font-size: 12px;
+  }
+}
+#history-detail {
+  background: linear-gradient(155deg, #152b36, #091823);
+}
+#history-detail > .nb,
+#history-detail > .inq-summary {
+  margin: 14px 16px;
+}
+#history-detail .nb-field input {
+  color-scheme: dark;
+}
+#history-detail .hd-back {
+  min-height: 44px;
+  font-size: 14px;
+}
+#history-drawer .hist-del {
+  width: 44px;
+  height: 44px;
+  top: 0;
+  right: 0;
+}
+#screen-result > .nb-review {
+  background: linear-gradient(130deg, #f3e9d4, #e5d5b7);
+  margin: 24px 0;
+}
+.result-brief .ai-content p {
+  color: #f2ebdd;
+}
+.result-brief .ai-content b {
+  color: #ecd193;
+}
+.nb .nb-toggle {
+  scroll-margin-top: 22px;
+}
+.nb .nb-field textarea:focus-visible,
+.nb .nb-field input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nb .nb-toggle:enabled:hover {
+  border-radius: 8px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-toggle i {
+    transition: none;
+  }
+}

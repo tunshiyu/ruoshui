@@ -1,10 +1,12 @@
 /* 占卜档案抽屉：列表 → 下钻详情（复用结果页的展示组件） */
 import { useEffect, useState } from "react";
 import type { Reading, Stance, Triad } from "../core/types";
+import { isDue, reviewLabel } from "../lib/reflection";
 import type { ArchivedReading } from "../lib/storage";
-import { archiveVerdict, deleteHistoryEntry, readHistory } from "../lib/storage";
+import { archiveVerdict, deleteHistoryEntry } from "../lib/storage";
 import { useEscape } from "../lib/useEscape";
 import { InquirySummary } from "./InquiryPanel";
+import { FollowUp, ReviewPanel, useNotebook } from "./Notebook";
 import { Acts, ChainList, GuaSummary, HexFigure, VerdictBlock } from "./reading";
 
 const ENGINE_LABEL: Record<string, string> = {
@@ -52,20 +54,35 @@ interface Props {
 }
 
 export function HistoryDrawer({ open, onClose, toast }: Props) {
-  const [list, setList] = useState<ArchivedReading[]>([]);
+  const { items: list, today } = useNotebook();
+  const [filter, setFilter] = useState<"all" | "due" | "planned" | "done">("all");
+  const due = list.filter((it) => isDue(it.review, today));
+  const visible =
+    filter === "all"
+      ? list
+      : filter === "due"
+        ? due
+        : filter === "done"
+          ? list.filter((it) => it.review?.reflection)
+          : list.filter((it) => it.review && !it.review.reflection && !isDue(it.review, today));
   const [detailId, setDetailId] = useState<number | null>(null);
   useEscape(open, onClose);
 
   /* 每次打开都回到列表态并重新读取（另一处可能刚写入新记录） */
   useEffect(() => {
     if (!open) return;
-    setList(readHistory());
+    setFilter("all");
     setDetailId(null);
   }, [open]);
 
   function remove(id: number) {
-    deleteHistoryEntry(id);
-    setList(readHistory());
+    const record = list.find((x) => x.id === id);
+    if ((record?.review || record?.followAnswer) && !window.confirm("删除这条卦档及关联的追问与回观记录？"))
+      return;
+    if (!deleteHistoryEntry(id)) {
+      toast("未能删除，请检查本机存储");
+      return;
+    }
     toast("已删除该条记录");
   }
 
@@ -75,6 +92,7 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
     // biome-ignore lint/a11y/useKeyWithClickEvents: 点遮罩只是鼠标补充，键盘走 Esc 与右上角关闭按钮
     <aside
       id="history-drawer"
+      inert={!open}
       className={open ? "open" : ""}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
@@ -86,10 +104,20 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
           </button>
         </div>
 
+        {!detail && list.some((x) => x.review) && (
+          <div className="nb-filters">
+            {(["all", "due", "planned", "done"] as const).map((key) => (
+              <button type="button" key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
+                {{ all: "全部", due: `待回观 ${due.length}`, planned: "已约定", done: "已回观" }[key]}
+              </button>
+            ))}
+          </div>
+        )}
         {!detail && (
           <div id="history-list" className={detail ? "hidden" : ""}>
             {list.length === 0 && <div className="hist-empty">案头尚无记录。每一次发问，都会在此留档。</div>}
-            {list.map((it) => {
+            {!visible.length && list.length > 0 && <p className="hist-empty">这里暂时没有记录。</p>}
+            {visible.map((it) => {
               const v = archiveVerdict(it);
               return (
                 // biome-ignore lint/a11y/useSemanticElements: 条目内还嵌着删除按钮，不能嵌套 button
@@ -109,6 +137,11 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
                     }
                   }}
                 >
+                  {it.review && (
+                    <div className="nb-state" data-due={isDue(it.review, today)}>
+                      {reviewLabel(it.review, today)}
+                    </div>
+                  )}
                   <div className="hist-q">{it.question}</div>
                   <div className="hist-meta">
                     <span className="hist-verdict">
@@ -116,6 +149,7 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
                       {v.sub ? ` · ${v.sub}` : ""}
                     </span>
                     <span>{it.category}</span>
+                    {it.followAnswer && <span>已追问</span>}
                     {it.mbti && <span>{it.mbti}</span>}
                     <span>{it.hex}</span>
                     <span>{it.time}</span>
@@ -146,6 +180,7 @@ export function HistoryDrawer({ open, onClose, toast }: Props) {
               </button>
             </div>
             <h3 className="hd-q">{detail.question}</h3>
+            <ReviewPanel key={detail.id} id={detail.id} inArchive />
             <InquirySummary context={detail.context} />
             {detail.v && detail.verdict && detail.guas ? (
               <DetailBody it={detail} />
@@ -207,6 +242,7 @@ function DetailBody({ it }: { it: ArchivedReading }) {
                 <p key={i}>{p}</p>
               ))}
           </div>
+          <FollowUp key={it.id} id={it.id} />
         </section>
       ) : null}
     </>
