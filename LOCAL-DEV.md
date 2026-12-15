@@ -85,7 +85,7 @@ SURGE_TOKEN="$(cat ../.surge-token)" SURGE_DOMAIN=ruoshui-preview.surge.sh npm r
 cd glm-proxy && npm run build:functions     # 产出 dist/http-glm-proxy.zip
 ```
 
-然后在 CloudBase 控制台上传该 zip（入口 `scf_bootstrap`），并设置环境变量。
+更新现有 CloudBase 函数时，先确认 `/api/glm` 绑定的函数及版本，保留原函数类型、访问路径和环境变量。直接上传 `http-glm-proxy.zip`，不要再套一层目录。包根目录包含可执行的 `scf_bootstrap`（HTTP 模式启动 `server.js`，监听 9000）和 `index.js`（兼容 `index.main` 事件入口）。如果控制台提示 `filename not matched: index.js`，请核对上传包根目录和原有入口配置。
 也可改用 CloudBase CLI（`npm i -g @cloudbase/cli`，`tcb login`）；手动上传是已验证的路径。
 
 ## 注意事项

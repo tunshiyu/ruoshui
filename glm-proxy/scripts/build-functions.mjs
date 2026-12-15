@@ -11,17 +11,17 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 
+async function adapterSource(srcIndex) {
+  const src = await readFile(path.join(root, srcIndex), "utf8");
+  return src.replace('require("../lib/glm-core.cjs")', 'require("./lib/glm-core.cjs")');
+}
+
 async function build(name, srcIndex, handler) {
   const out = path.join(dist, name);
   await rm(out, { recursive: true, force: true });
   await mkdir(path.join(out, "lib"), { recursive: true });
 
-  const src = await readFile(path.join(root, srcIndex), "utf8");
-  const code = src.replace(
-    /require\("\.\.\/lib\/glm-core\.cjs"\)/,
-    'require("./lib/glm-core.cjs")',
-  );
-  await writeFile(path.join(out, "index.js"), code);
+  await writeFile(path.join(out, "index.js"), await adapterSource(srcIndex));
   await writeFile(
     path.join(out, "package.json"),
     `${JSON.stringify({ type: "commonjs" }, null, 2)}\n`,
@@ -43,12 +43,14 @@ async function buildHttp() {
   const out = path.join(dist, "http");
   await rm(out, { recursive: true, force: true });
   await mkdir(path.join(out, "lib"), { recursive: true });
-  const src = await readFile(path.join(root, "http/server.js"), "utf8");
-  await writeFile(
-    path.join(out, "server.js"),
-    src.replace(/require\("\.\.\/lib\/glm-core\.cjs"\)/, 'require("./lib/glm-core.cjs")'),
-  );
-  await cp(path.join(root, "http/scf_bootstrap"), path.join(out, "scf_bootstrap"));
+  // 某些控制台会在解压时检查 index.js。保留 HTTP 启动文件，并提供真实的
+  // index.main 事件入口。加载模块本身不能启动监听，否则事件函数无法正常退出。
+  const entry = await adapterSource("cloudbase/index.js");
+  await writeFile(path.join(out, "index.js"),
+    entry.trimEnd() + '\n\nif (require.main === module) require("./server.js");\n');
+  await writeFile(path.join(out, "server.js"), await adapterSource("http/server.js"));
+  const bootstrap = await readFile(path.join(root, "http/scf_bootstrap"), "utf8");
+  await writeFile(path.join(out, "scf_bootstrap"), bootstrap.replaceAll("\r\n", "\n"));
   await chmod(path.join(out, "scf_bootstrap"), 0o755);
   await writeFile(
     path.join(out, "package.json"),
@@ -58,6 +60,6 @@ async function buildHttp() {
   const zip = path.join(dist, "http-glm-proxy.zip");
   await rm(zip, { force: true });
   execFileSync("zip", ["-qr", zip, "."], { cwd: out });
-  console.log("✓ dist/http-glm-proxy.zip  启动文件：scf_bootstrap → server.js");
+  console.log("✓ dist/http-glm-proxy.zip  HTTP 启动 scf_bootstrap → server.js，兼容 index.main");
 }
 await buildHttp();
