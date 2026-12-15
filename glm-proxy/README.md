@@ -59,7 +59,7 @@ npm test
 | `RATE_LIMIT` | `2`（每 IP 每 20 秒，可选） |
 | `HEALTH_TOKEN` | 长随机串（设置后 `?health=1&token=xxx` 才做真实上游探测） |
 | `DISABLE_BUILTIN` | `1` = 停用内置额度，只允许自带 Key |
-| `GLM_THINKING` | `1` = 开启思考模式（默认关闭，省 token） |
+| `GLM_THINKING` | GLM-5.3 系列自动使用轻量推理，其他 GLM-5 系列沿用原配置（1 请求轻量推理） |
 | `KV_REST_URL` / `KV_REST_TOKEN` | 可选：Upstash 兼容 REST 存储，用于额度持久化 |
 
 安全要点（加固版）：

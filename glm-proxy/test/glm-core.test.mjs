@@ -6,6 +6,8 @@ process.env.GLM_API_KEY = "test-key";
 process.env.ALLOW_ORIGINS = "https://ruoshui.surge.sh";
 process.env.IP_SALT = "test-salt";
 process.env.QUOTA_SECRET = "test-secret";
+process.env.GLM_MODEL = "glm-5.3-flashx";
+process.env.GLM_THINKING = "0";
 process.env.FREE_LIMIT = "3";
 process.env.RATE_LIMIT = "5";
 
@@ -167,4 +169,45 @@ describe("上游错误", () => {
     assert.equal(r.status, 502);
     assert.ok(!r.body.includes("secret-detail"));
   });
+});
+
+describe("FlashX 正文预算", () => {
+  it("旧配置为 0 时自动选轻量推理，仍限制为 1200 并只请求一次", async () => {
+    const result = await post({ brief });
+    assert.equal(result.status, 200);
+    assert.equal(calls.length, 1);
+    const payload = JSON.parse(calls[0].opts.body);
+    assert.equal(payload.reasoning_effort, "low");
+    assert.equal(payload.thinking.type, "enabled");
+    assert.equal(payload.max_tokens, 1200);
+  });
+
+  for (const [label, finish, content, code] of [
+    ["只返回思考", "stop", "", "empty"],
+    ["思考标签未闭合", "stop", "<think>测试标记", "empty"],
+    ["预算耗尽无正文", "length", "", "truncated"],
+    ["预算耗尽仅有半篇", "length", "【明心】测试标记", "truncated"],
+  ]) {
+    it(label + "时不返回残文、不记录内容、不扣体验次数", async () => {
+      const realIp = "192.0.2." + ++ipSeq;
+      const logs = [];
+      const original = console.log;
+      globalThis.fetch = async () => new Response(JSON.stringify({
+        choices: [{ finish_reason: finish, message: { content, reasoning_content: "测试标记" } }],
+        usage: { completion_tokens: 1200, completion_tokens_details: { reasoning_tokens: 1100 } },
+      }));
+      let result;
+      try {
+        console.log = (...args) => logs.push(args.join(" "));
+        result = await post({ brief }, { realIp });
+      } finally {
+        console.log = original;
+      }
+      assert.equal(result.status, 502);
+      assert.equal(JSON.parse(result.body).code, code);
+      assert.doesNotMatch(result.body + logs.join(" "), /测试标记/);
+      assert.match(logs.join(" "), /"reasoning":1100/);
+      assert.equal(JSON.parse((await req("GET", { realIp })).body).remaining, 3);
+    });
+  }
 });
